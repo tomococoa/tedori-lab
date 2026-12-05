@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://tomococoa.github.io/tedori-lab/sitemap.xml
