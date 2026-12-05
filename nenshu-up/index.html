@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>年収が上がると手取りはいくら増える?2026年版 年収アップ手取りシミュレーター|手取りラボ</title>
+<meta name="description" content="今の年収と転職・昇給後の年収を入れるだけで、手取りが年間・月あたりいくら増えるかを2026年の税制・社会保険料率で計算。年収50万円アップで手取りは何万円増えるかがすぐわかります。">
+<link rel="canonical" href="https://tomococoa.github.io/tedori-lab/nenshu-up/">
+<style>
+:root{--ink:#1d2430;--sub:#5b6575;--line:#e3e7ee;--bg:#f6f8fb;--card:#fff;--accent:#0f7b5f;--accent2:#e8f5f0;--warn:#a15c00}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.brand{display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:700}.brand span{color:var(--accent)}
+.pr{font-size:12px;color:var(--sub);padding:6px 0;border-top:1px dashed var(--line)}
+h1{font-size:22px;line-height:1.4;margin:22px 0 6px}.lead{color:var(--sub);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input,select{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inc{display:flex;align-items:center;gap:8px}.inc input{font-size:26px;font-weight:700;text-align:right}.inc b{font-size:18px;white-space:nowrap}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:12px}.chk input{width:auto}
+.big{text-align:center;background:var(--accent2);border-radius:12px;padding:16px;margin-top:6px}
+.big small{display:block;color:var(--sub);font-size:13px}.big strong{font-size:34px;color:var(--accent)}
+.big .m{font-size:15px;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kv{background:var(--bg);border-radius:10px;padding:10px}.kv small{display:block;color:var(--sub);font-size:12px}.kv b{font-size:18px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px}
+.bar i{display:block}.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sub);margin-top:6px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:var(--c)}
+.furu{border:2px solid var(--accent);}.furu strong{font-size:28px;color:var(--accent)}
+.cta{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:13px;border-radius:10px;margin-top:10px}
+.cta.off{background:#c9d1dc;pointer-events:none}
+h2{font-size:18px;margin:28px 0 8px;padding-left:10px;border-left:4px solid var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}thead th{background:var(--bg);font-size:12px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub)}details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.badge{display:inline-block;font-size:11px;background:#fff3e0;color:var(--warn);border-radius:6px;padding:1px 6px;margin-left:4px}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
+<div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
+<main class="wrap">
+<h1>年収が上がると手取りはいくら増える?<br><small style="font-size:15px;color:var(--sub)">転職・昇給前に、本当に増える金額をチェック</small></h1>
+<p class="lead">年収が上がっても、税金と社会保険料も増えるので手取りは同じだけ増えません。2026年の税制・料率で、実際に増える金額を計算します。</p>
+<section class="card">
+ <div class="row"><div><label for="a">今の年収</label><div class="inc"><input id="a" type="number" inputmode="numeric" value="400"><b>万円</b></div></div>
+ <div><label for="b">上がった後の年収</label><div class="inc"><input id="b" type="number" inputmode="numeric" value="500"><b>万円</b></div></div></div>
+ <div class="row"><div><label for="age">年齢</label><input id="age" type="number" inputmode="numeric" value="30"></div>
+ <div><label for="pref">勤務地</label><select id="pref"></select></div></div>
+</section>
+<section class="card" aria-live="polite">
+ <div class="big"><small>手取りの増加(年間)</small><strong id="up">-</strong><div class="m">月あたり <b id="upm">-</b>(額面アップ分の <b id="keep">-</b>が手元に残る)</div></div>
+ <div class="grid">
+  <div class="kv"><small>今の手取り</small><b id="ta">-</b></div><div class="kv"><small>上がった後の手取り</small><b id="tb">-</b></div>
+  <div class="kv"><small>社会保険料の増加</small><b id="ds">-</b></div><div class="kv"><small>税金の増加</small><b id="dt">-</b></div>
+  <div class="kv"><small>ふるさと納税上限(今)</small><b id="fa">-</b></div><div class="kv"><small>ふるさと納税上限(後)</small><b id="fb">-</b></div>
+ </div>
+</section>
+<h2>年収アップ別・手取りの増え方(東京都・30歳・独身)</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>年収の変化</th><th>手取りの増加(年)</th><th>月あたり</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">賞与なし・協会けんぽ加入の概算です。住民税は翌年から上がるため、上がった年は手取りの増え方が一時的に大きく見えることがあります。</p>
+<h2>よくある質問</h2>
+<details><summary>年収が上がって手取りが減ることはある?</summary><p>会社員の場合、年収が上がって手取りが減るのは、社会保険に新しく入る「106万円・130万円の壁」付近などに限られます。通常の昇給・転職では、手取りが減ることはありません。</p></details>
+<details><summary>入力した年収は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
+<p><a href="../">← 手取り計算(トップ)へ</a></p>
+<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>© 2026 手取りラボ</p></footer>
+</main>
+<script src="../calc.js"></script>
+<script>
+(function(){
+ const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\.0$/,"")+"万円";
+ const sel=$("pref");Object.keys(TedoriCalc.KENPO).forEach(p=>{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)});
+ const c=(y,age,pref)=>TedoriCalc.calc({income:y*10000,age,pref});
+ function run(){const age=+$("age").value,p=sel.value,A=c(+$("a").value||0,age,p),B=c(+$("b").value||0,age,p);
+  const d=B.tedori-A.tedori,gross=B.income-A.income;
+  $("up").textContent=(d>=0?"+":"")+man(d);$("upm").textContent=(d>=0?"+":"")+yen(d/12);$("keep").textContent=gross>0?(d/gross*100).toFixed(0)+"%":"-";
+  $("ta").textContent=man(A.tedori);$("tb").textContent=man(B.tedori);$("ds").textContent=yen(B.shakai-A.shakai);
+  $("dt").textContent=yen(B.incomeTax+B.jumin-A.incomeTax-A.jumin);$("fa").textContent=yen(A.furusato);$("fb").textContent=yen(B.furusato);}
+ document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));run();
+ let h="";[[300,350],[350,400],[400,450],[400,500],[450,500],[500,550],[500,600],[600,700],[700,800],[800,1000]].forEach(([x,y])=>{const d=c(y,30,"東京都").tedori-c(x,30,"東京都").tedori;h+=`<tr><td>${x}万→${y}万円</td><td>+${man(d)}</td><td>+${yen(d/12)}</td></tr>`});$("tbl").innerHTML=h;
+})();
+</script></body></html>
