@@ -20,19 +20,26 @@
   const floorTo = (v, unit) => Math.floor(v / unit) * unit;
 
   // 給与所得控除(令和8年分 所得税・令和9年度 住民税 共通:220万円未満は最低74万円)
-  function kyuyoKojo(income) {
+  function kyuyoKojo(income, year) {
     let k;
-    if (income <= 1900000) k = 740000;
+    if (income <= 1900000) k = year === 2025 ? 650000 : 740000;
     else if (income <= 3600000) k = income * 0.3 + 80000;
     else if (income <= 6600000) k = income * 0.2 + 440000;
     else if (income <= 8500000) k = income * 0.1 + 1100000;
     else k = 1950000;
-    if (income < 2200000) k = Math.max(k, 740000);
+    if (year !== 2025 && income < 2200000) k = Math.max(k, 740000);
     return Math.min(income, Math.floor(k));
   }
 
   // 所得税の基礎控除(令和8年分)
-  function kisoIncomeTax(gokei) {
+  function kisoIncomeTax(gokei, year) {
+    if (year === 2025) {
+      if (gokei <= 1320000) return 950000;
+      if (gokei <= 3360000) return 880000;
+      if (gokei <= 4890000) return 680000;
+      if (gokei <= 6550000) return 630000;
+      if (gokei <= 23500000) return 580000;
+    }
     if (gokei <= 4890000) return 1040000;
     if (gokei <= 6550000) return 670000;
     if (gokei <= 23500000) return 620000;
@@ -66,6 +73,7 @@
     const age = opt.age || 30;
     const pref = opt.pref || "東京都";
     const shaho = opt.shaho !== false;
+    const year = opt.year || 2026;
     const spouse = !!opt.spouse;
     const deps = Math.max(0, opt.deps || 0);           // 16歳以上の一般扶養
     const specialDeps = Math.max(0, opt.specialDeps || 0); // 19〜22歳の特定扶養
@@ -81,14 +89,14 @@
     }
     const shakai = health + pension + koyo;
 
-    const kyuyoShotoku = income - kyuyoKojo(income);
+    const kyuyoShotoku = income - kyuyoKojo(income, year);
     const gokei = kyuyoShotoku;
 
     // 所得税
     const [spI, spJ] = spouse ? haigusha(gokei) : [0, 0];
     const depI = deps * 380000 + specialDeps * 630000;
     const depJ = deps * 330000 + specialDeps * 450000;
-    const kojoI = shakai + kisoIncomeTax(gokei) + spI + depI;
+    const kojoI = shakai + kisoIncomeTax(gokei, year) + spI + depI;
     const taxableI = Math.max(0, floorTo(gokei - kojoI, 1000));
     const { rate, ded } = incomeTaxRate(taxableI);
     const baseTax = Math.max(0, taxableI * rate - ded);
