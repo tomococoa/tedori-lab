@@ -82,3 +82,86 @@ $("h").textContent=f(r.health);$("p").textContent=f(r.pension);$("k").textConten
 let h="";for(let m=15;m<=80;m+=(m<50?5:10)){const r=TedoriCalc.calc({income:m*12e4,age:30,pref:"東京都"});h+=`<tr><td>${m}万円</td><td>${yen(r.monthly)}</td><td>${(r.tedori/r.income*100).toFixed(1)}%</td></tr>`}$("tbl").innerHTML=h;''',
  [("新卒1年目は住民税がかからない?","住民税は前年の所得にかかるため、新卒1年目は原則かかりません。その分、このツールの結果より手取りが多くなります。"),
   ("手取りは額面の何割?","年収300万〜600万円の会社員なら、おおよそ額面の77〜81%が手取りになります(2026年・協会けんぽ加入の場合)。")])
+
+# 4. 失業保険(基本手当)
+page("shitsugyo","失業保険(基本手当)はいくらもらえる?2026年8月改定の日額で計算",
+ "離職前の月給・年齢・雇用保険の加入期間・退職理由を入れるだけで、失業保険(雇用保険の基本手当)の日額・給付日数・総額の目安がわかる無料ツール。2026年8月1日からの上限額・下限額に対応。",
+ "失業保険(基本手当)の計算","2026年8月1日からの上限額・下限額に対応",
+ "退職前6か月の月給から「賃金日額」を出し、厚生労働省が定める給付率で基本手当日額を計算します。自己都合か会社都合かで、もらえる日数と開始時期が変わります。",
+ '''<section class="card"><label for="m">退職前6か月の平均月給(額面・残業代込み、賞与は除く)</label><div class="inc"><input id="m" type="number" inputmode="decimal" value="30"><b>万円</b></div>
+<div class="row"><div><label for="age">退職時の年齢</label><input id="age" type="number" inputmode="numeric" value="35"></div>
+<div><label for="yr">雇用保険に入っていた期間</label><select id="yr"><option value="0">1年未満</option><option value="1" selected>1年以上5年未満</option><option value="2">5年以上10年未満</option><option value="3">10年以上20年未満</option><option value="4">20年以上</option></select></div></div>
+<label for="rs">退職の理由</label><select id="rs"><option value="0">自己都合(転職・正当な理由のない退職など)</option><option value="1">会社都合(倒産・解雇など=特定受給資格者)</option></select></section>
+<section class="card" aria-live="polite"><div class="big"><small>基本手当日額(1日あたり)</small><strong id="res">-</strong><div class="m">給付日数 <b id="dd">-</b>/総額の目安 <b id="tot">-</b></div></div>
+<div class="grid"><div class="kv"><small>賃金日額</small><b id="wd">-</b></div><div class="kv"><small>給付率</small><b id="rt">-</b></div>
+<div class="kv"><small>4週(28日)分の支給額</small><b id="m28">-</b></div><div class="kv"><small>月給に対する割合</small><b id="pc">-</b></div>
+<div class="kv"><small>受給開始までの期間</small><b id="st">-</b></div><div class="kv"><small>日額の上限(この年齢)</small><b id="cap">-</b></div></div>
+<p class="note" id="msg"></p></section>
+<h2>月給別・年齢別の基本手当日額(2026年8月1日以降)</h2><div style="overflow-x:auto"><table><thead><tr><th>月給(額面)</th><th>29歳以下</th><th>30〜44歳</th><th>45〜59歳</th><th>60〜64歳</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">月給×6か月÷180で賃金日額を出した場合の目安です。</p>
+<h2>給付日数の早見表</h2><div style="overflow-x:auto"><table><thead><tr><th>会社都合の場合</th><th>1年未満</th><th>1〜5年</th><th>5〜10年</th><th>10〜20年</th><th>20年以上</th></tr></thead><tbody>
+<tr><td>29歳以下</td><td>90日</td><td>90日</td><td>120日</td><td>180日</td><td>-</td></tr><tr><td>30〜34歳</td><td>90日</td><td>120日</td><td>180日</td><td>210日</td><td>240日</td></tr>
+<tr><td>35〜44歳</td><td>90日</td><td>150日</td><td>180日</td><td>240日</td><td>270日</td></tr><tr><td>45〜59歳</td><td>90日</td><td>180日</td><td>240日</td><td>270日</td><td>330日</td></tr>
+<tr><td>60〜64歳</td><td>90日</td><td>150日</td><td>180日</td><td>210日</td><td>240日</td></tr>
+<tr><td><b>自己都合など</b>(全年齢)</td><td>-</td><td>90日</td><td>90日</td><td>120日</td><td>150日</td></tr></tbody></table></div>
+<p class="note">障害のある方など「就職困難者」は日数が異なります(150〜360日)。自己都合で加入期間1年未満の場合、原則として受給資格がありません(病気・家族の介護などやむを得ない理由の「特定理由離職者」は、離職前1年間に6か月以上の加入で受給できる場合があります)。</p>
+<h2>計算の根拠</h2>
+<p class="note">・基本手当日額の上限額(29歳以下7,450円/30〜44歳8,270円/45〜59歳9,110円/60〜64歳7,830円)・下限額2,562円、給付率の計算式(賃金日額5,480円未満は80%、5,480〜13,490円(60〜64歳は12,120円)で逓減、それを超えると50%(60〜64歳は45%))は、厚生労働省「雇用保険の基本手当日額の変更」(令和8年8月1日から)によります。<br>
+・賃金日額は「離職した日の直前の6か月に毎月きまって支払われた賃金(賞与等は除く)の合計を180で割った金額」(ハローワークインターネットサービス「基本手当について」)。<br>
+・所定給付日数はハローワークインターネットサービス「基本手当の所定給付日数」、待期7日と自己都合の給付制限(令和7年4月1日以降の離職は原則1か月、5年間で3回以上の自己都合離職は3か月)は同「よくあるご質問(雇用保険について)」と厚生労働省資料によります。<br>
+・実際の支給額はハローワークが離職票をもとに決定します。65歳以上の方は「高年齢求職者給付金」(一時金)となり、このツールの対象外です。</p>''',
+ '''const LIM=[[30,14900,7450],[45,16540,8270],[60,18220,9110],[65,17400,7830]];
+const DAYS={0:[[30,90,90,120,180,180],[35,90,120,180,210,240],[45,90,150,180,240,270],[60,90,180,240,270,330],[65,90,150,180,210,240]]};
+function lim(a){for(const l of LIM)if(a<l[0])return l;return null}
+function daily(w,a){const L=lim(a);if(!L)return null;w=Math.min(Math.max(Math.floor(w),3203),L[1]);let y;
+ if(w<5480)y=.8*w;else if(a<60){y=w<=13490?.8*w-.3*((w-5480)/(13490-5480))*w:.5*w}else{y=w<=12120?Math.min(.8*w-.35*((w-5480)/(12120-5480))*w,.05*w+12120*.4):.45*w}
+ return {w,y:Math.min(Math.floor(y),L[2]),cap:L[2]}}
+function days(a,yr,rs){if(rs==1){for(const r of DAYS[0])if(a<r[0])return r[yr+1];return 0}return [0,90,90,120,150][yr]}
+function run(){const m=(+$("m").value||0)*1e4,a=+$("age").value||0,yr=+$("yr").value,rs=+$("rs").value,r=daily(m*6/180,a);
+ if(!r||a<15){["res","dd","tot","wd","rt","m28","pc","st","cap"].forEach(k=>$(k).textContent="-");$("msg").textContent="65歳以上の方は基本手当ではなく高年齢求職者給付金(一時金)の対象です。";return}
+ const d=days(a,yr,rs);$("res").textContent=yen(r.y);$("wd").textContent=yen(r.w);$("rt").textContent=(r.y/r.w*100).toFixed(0)+"%";$("cap").textContent=yen(r.cap);
+ $("m28").textContent=yen(r.y*28);$("pc").textContent=m?(r.y*28/m*100).toFixed(0)+"%":"-";
+ $("dd").textContent=d?d+"日":"受給資格なし";$("tot").textContent=d?man(r.y*d):"-";
+ $("st").textContent=rs==1?"待期7日のあと":"待期7日+1か月";
+ $("msg").textContent=(d?"":"自己都合で雇用保険の加入期間が1年未満の場合、原則として受給できません。")+(rs==1?"会社都合の場合、7日間の待期のあとから支給対象になります。":"自己都合の場合、待期7日間のあと原則1か月の給付制限があります(5年間で3回以上の自己都合離職は3か月)。")+" 支給は原則4週間に1回、失業の認定を受けた日数分です。";}
+let h="";[15,18,20,22,25,28,30,35,40,45,50,60].forEach(v=>{const w=v*1e4*6/180;h+=`<tr><td>${v}万円</td>`+[25,35,50,62].map(a=>`<td>${yen(daily(w,a).y)}</td>`).join("")+"</tr>"});$("tbl").innerHTML=h;''',
+ [("失業保険は手取りの何割くらい?","額面月給の約45〜80%です。月給が低いほど給付率が高く、月給が高いと上限額で頭打ちになります。基本手当は非課税で、所得税・住民税はかかりません。"),
+  ("退職理由は誰が決める?","離職票の記載をもとに、ハローワークが判断します。会社の記載に納得できない場合は、手続きの際にハローワークに申し出ることができます。"),
+  ("受給できる期間に期限はある?","原則として離職日の翌日から1年間です(給付日数330日の方は1年と30日、360日の方は1年と60日)。この期間を過ぎると、日数が残っていても受け取れません。")])
+
+# 5. 新NISA積立シミュレーター
+page("nisa","新NISAつみたてシミュレーター|毎月の積立額と利回りから将来の金額を計算",
+ "毎月の積立額・想定利回り・積立期間を入れるだけで、新NISAで積み立てた場合の将来の金額と、課税口座と比べて非課税になる税額の目安がわかる無料シミュレーター。年間360万円・生涯1,800万円の枠を考慮します。",
+ "新NISAつみたてシミュレーター","積立額と利回りから、将来の金額と非課税メリットを計算",
+ "毎月同じ金額を積み立て、一定の利回りで複利運用できたと仮定した計算です。実際の運用成果は市場によって変わり、元本割れすることもあります。特定の金融商品をおすすめするものではありません。",
+ '''<section class="card"><div class="row"><div><label for="mo">毎月の積立額</label><div class="inc"><input id="mo" type="number" inputmode="decimal" value="3"><b>万円</b></div></div>
+<div><label for="ini">最初にまとめて投資</label><div class="inc"><input id="ini" type="number" inputmode="decimal" value="0"><b>万円</b></div></div></div>
+<div class="row"><div><label for="rate">想定利回り(年)</label><div class="inc"><input id="rate" type="number" inputmode="decimal" step="0.5" value="3"><b>%</b></div></div>
+<div><label for="yrs">積立期間</label><div class="inc"><input id="yrs" type="number" inputmode="numeric" value="20"><b>年</b></div></div></div></section>
+<section class="card" aria-live="polite"><div class="big"><small>最終的な金額(税引前・非課税)</small><strong id="res">-</strong><div class="m">うち運用益 <b id="gain">-</b></div></div>
+<div class="grid"><div class="kv"><small>投資した元本</small><b id="prin">-</b></div><div class="kv"><small>課税口座なら引かれる税金(20.315%)</small><b id="tax">-</b></div>
+<div class="kv"><small>NISA枠の使用額</small><b id="used">-</b></div><div class="kv"><small>年間の投資額</small><b id="ann">-</b></div></div>
+<p class="note" id="msg"></p></section>
+<h2>年ごとの推移(入力した条件)</h2><div style="overflow-x:auto"><table><thead><tr><th>経過年数</th><th>元本</th><th>評価額</th><th>運用益</th></tr></thead><tbody id="prog"></tbody></table></div>
+<h2>積立額別の早見表(年3%で運用できた場合)</h2><div style="overflow-x:auto"><table><thead><tr><th>毎月</th><th>10年後</th><th>20年後</th><th>30年後</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">年3%は計算例として置いた仮定の数字で、将来の利回りを示すものではありません。利回り0%や1%でも試して、元本との差を確かめてください。</p>
+<h2>新NISAの枠(2026年12月時点)</h2><div style="overflow-x:auto"><table><thead><tr><th></th><th>つみたて投資枠</th><th>成長投資枠</th></tr></thead><tbody>
+<tr><td>年間投資枠</td><td>120万円</td><td>240万円</td></tr><tr><td>非課税保有限度額</td><td colspan="2" style="text-align:center">合計1,800万円(うち成長投資枠は1,200万円まで)</td></tr>
+<tr><td>非課税保有期間</td><td colspan="2" style="text-align:center">無期限</td></tr><tr><td>口座を開ける年齢</td><td colspan="2" style="text-align:center">18歳以上</td></tr></tbody></table></div>
+<h2>計算の根拠</h2>
+<p class="note">・月利=年利÷12として、毎月の積立と複利を月単位で計算しています。手数料(信託報酬など)は含みません。<br>
+・NISAの枠は金融庁「新しいNISA」の資料(年間投資枠:つみたて投資枠120万円・成長投資枠240万円、非課税保有限度額1,800万円・うち成長投資枠1,200万円、保有期間無期限、枠は簿価残高方式で売却後に再利用可)によります。生涯枠は元本(簿価)で数えるため、このツールでは元本の合計が1,800万円に達した時点で積立を止めて計算します。<br>
+・課税口座の税率は、国税庁タックスアンサーNo.1463の上場株式等の譲渡所得等の税率20%(所得税15%・住民税5%)に、復興特別所得税(所得税額×2.1%)を加えた20.315%です。</p>''',
+ '''function sim(mo,ini,rate,yrs){const r=rate/100/12;let v=0,p=0,rows=[];const add=x=>{const c=Math.max(0,Math.min(x,1800e4-p));p+=c;v+=c;return c};
+ let annual=0;for(let y=1;y<=yrs;y++){let yAdd=0;if(y==1)yAdd+=add(Math.min(ini,3600000));for(let m=0;m<12;m++){yAdd+=add(Math.min(mo,3600000-yAdd));v*=1+r}if(y==1)annual=yAdd;rows.push([y,p,v])}return {v,p,rows,annual}}
+function run(){const mo=(+$("mo").value||0)*1e4,ini=(+$("ini").value||0)*1e4,rate=+$("rate").value||0,yrs=Math.min(Math.max(Math.round(+$("yrs").value||0),0),60),s=sim(mo,ini,rate,yrs),g=s.v-s.p;
+ $("res").textContent=man(s.v);$("gain").textContent=man(g);$("prin").textContent=man(s.p);$("tax").textContent=g>0?man(g*.20315):"0円";$("used").textContent=man(s.p)+" / 1,800万円";$("ann").textContent=man(s.annual);
+ const m=[];if(ini+mo*12>3600000)m.push("NISAで1年間に投資できるのは合計360万円(つみたて投資枠120万円+成長投資枠240万円)までのため、超える分は計算に入れていません。");
+ if(mo*12>1200000)m.push("毎月10万円を超える積立は、つみたて投資枠(年120万円)を超えるため、成長投資枠の利用が前提です。");
+ if(s.p>=1800e4)m.push("元本が生涯の非課税保有限度額1,800万円に達したため、その後は積立をせずに運用を続けた計算です。");
+ $("msg").textContent=m.join(" ");
+ let h="";s.rows.forEach(([y,p,v])=>{if(y%5==0||y==yrs||y==1)h+=`<tr><td>${y}年後</td><td>${man(p)}</td><td>${man(v)}</td><td>${man(v-p)}</td></tr>`});$("prog").innerHTML=h||"<tr><td colspan=4>積立期間を入力してください</td></tr>";}
+let h="";[1,2,3,5,10].forEach(x=>{h+=`<tr><td>${x}万円</td>`+[10,20,30].map(y=>`<td>${man(sim(x*1e4,0,3,y).v)}</td>`).join("")+"</tr>"});$("tbl").innerHTML=h;''',
+ [("利回りは何%で計算すればいい?","将来の利回りは誰にもわかりません。複数の利回り(0%・1%・3%など)で試し、結果に幅があることを前提に考えるのがおすすめです。値下がりして元本を下回ることもあります。"),
+  ("途中で売ったら枠はどうなる?","売却した商品の購入時の金額(簿価)分の枠が、翌年以降に復活します。ただし年間投資枠(360万円)の上限は変わりません。"),
+  ("iDeCoとの違いは?","iDeCoは掛金が所得控除になり所得税・住民税が減る一方、原則60歳まで引き出せません。NISAは所得控除はありませんが、いつでも売却できます。")])

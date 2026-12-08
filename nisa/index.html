@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>新NISAつみたてシミュレーター|毎月の積立額と利回りから将来の金額を計算|手取りラボ</title><meta name="description" content="毎月の積立額・想定利回り・積立期間を入れるだけで、新NISAで積み立てた場合の将来の金額と、課税口座と比べて非課税になる税額の目安がわかる無料シミュレーター。年間360万円・生涯1,800万円の枠を考慮します。">
+<link rel="canonical" href="https://tomococoa.github.io/tedori-lab/nisa/"><style>
+:root{--ink:#1d2430;--sub:#5b6575;--line:#e3e7ee;--bg:#f6f8fb;--card:#fff;--accent:#0f7b5f;--accent2:#e8f5f0;--warn:#a15c00}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.brand{display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:700}.brand span{color:var(--accent)}
+.pr{font-size:12px;color:var(--sub);padding:6px 0;border-top:1px dashed var(--line)}
+h1{font-size:22px;line-height:1.4;margin:22px 0 6px}.lead{color:var(--sub);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input,select{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inc{display:flex;align-items:center;gap:8px}.inc input{font-size:26px;font-weight:700;text-align:right}.inc b{font-size:18px;white-space:nowrap}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:12px}.chk input{width:auto}
+.big{text-align:center;background:var(--accent2);border-radius:12px;padding:16px;margin-top:6px}
+.big small{display:block;color:var(--sub);font-size:13px}.big strong{font-size:34px;color:var(--accent)}
+.big .m{font-size:15px;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kv{background:var(--bg);border-radius:10px;padding:10px}.kv small{display:block;color:var(--sub);font-size:12px}.kv b{font-size:18px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px}
+.bar i{display:block}.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sub);margin-top:6px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:var(--c)}
+.furu{border:2px solid var(--accent);}.furu strong{font-size:28px;color:var(--accent)}
+.cta{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:13px;border-radius:10px;margin-top:10px}
+.cta.off{background:#c9d1dc;pointer-events:none}
+h2{font-size:18px;margin:28px 0 8px;padding-left:10px;border-left:4px solid var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}thead th{background:var(--bg);font-size:12px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub)}details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.badge{display:inline-block;font-size:11px;background:#fff3e0;color:var(--warn);border-radius:6px;padding:1px 6px;margin-left:4px}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
+<div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
+<main class="wrap"><h1>新NISAつみたてシミュレーター<br><small style="font-size:15px;color:var(--sub)">積立額と利回りから、将来の金額と非課税メリットを計算</small></h1><p class="lead">毎月同じ金額を積み立て、一定の利回りで複利運用できたと仮定した計算です。実際の運用成果は市場によって変わり、元本割れすることもあります。特定の金融商品をおすすめするものではありません。</p>
+<section class="card"><div class="row"><div><label for="mo">毎月の積立額</label><div class="inc"><input id="mo" type="number" inputmode="decimal" value="3"><b>万円</b></div></div>
+<div><label for="ini">最初にまとめて投資</label><div class="inc"><input id="ini" type="number" inputmode="decimal" value="0"><b>万円</b></div></div></div>
+<div class="row"><div><label for="rate">想定利回り(年)</label><div class="inc"><input id="rate" type="number" inputmode="decimal" step="0.5" value="3"><b>%</b></div></div>
+<div><label for="yrs">積立期間</label><div class="inc"><input id="yrs" type="number" inputmode="numeric" value="20"><b>年</b></div></div></div></section>
+<section class="card" aria-live="polite"><div class="big"><small>最終的な金額(税引前・非課税)</small><strong id="res">-</strong><div class="m">うち運用益 <b id="gain">-</b></div></div>
+<div class="grid"><div class="kv"><small>投資した元本</small><b id="prin">-</b></div><div class="kv"><small>課税口座なら引かれる税金(20.315%)</small><b id="tax">-</b></div>
+<div class="kv"><small>NISA枠の使用額</small><b id="used">-</b></div><div class="kv"><small>年間の投資額</small><b id="ann">-</b></div></div>
+<p class="note" id="msg"></p></section>
+<h2>年ごとの推移(入力した条件)</h2><div style="overflow-x:auto"><table><thead><tr><th>経過年数</th><th>元本</th><th>評価額</th><th>運用益</th></tr></thead><tbody id="prog"></tbody></table></div>
+<h2>積立額別の早見表(年3%で運用できた場合)</h2><div style="overflow-x:auto"><table><thead><tr><th>毎月</th><th>10年後</th><th>20年後</th><th>30年後</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">年3%は計算例として置いた仮定の数字で、将来の利回りを示すものではありません。利回り0%や1%でも試して、元本との差を確かめてください。</p>
+<h2>新NISAの枠(2026年12月時点)</h2><div style="overflow-x:auto"><table><thead><tr><th></th><th>つみたて投資枠</th><th>成長投資枠</th></tr></thead><tbody>
+<tr><td>年間投資枠</td><td>120万円</td><td>240万円</td></tr><tr><td>非課税保有限度額</td><td colspan="2" style="text-align:center">合計1,800万円(うち成長投資枠は1,200万円まで)</td></tr>
+<tr><td>非課税保有期間</td><td colspan="2" style="text-align:center">無期限</td></tr><tr><td>口座を開ける年齢</td><td colspan="2" style="text-align:center">18歳以上</td></tr></tbody></table></div>
+<h2>計算の根拠</h2>
+<p class="note">・月利=年利÷12として、毎月の積立と複利を月単位で計算しています。手数料(信託報酬など)は含みません。<br>
+・NISAの枠は金融庁「新しいNISA」の資料(年間投資枠:つみたて投資枠120万円・成長投資枠240万円、非課税保有限度額1,800万円・うち成長投資枠1,200万円、保有期間無期限、枠は簿価残高方式で売却後に再利用可)によります。生涯枠は元本(簿価)で数えるため、このツールでは元本の合計が1,800万円に達した時点で積立を止めて計算します。<br>
+・課税口座の税率は、国税庁タックスアンサーNo.1463の上場株式等の譲渡所得等の税率20%(所得税15%・住民税5%)に、復興特別所得税(所得税額×2.1%)を加えた20.315%です。</p>
+<h2>よくある質問</h2><details><summary>利回りは何%で計算すればいい?</summary><p>将来の利回りは誰にもわかりません。複数の利回り(0%・1%・3%など)で試し、結果に幅があることを前提に考えるのがおすすめです。値下がりして元本を下回ることもあります。</p></details><details><summary>途中で売ったら枠はどうなる?</summary><p>売却した商品の購入時の金額(簿価)分の枠が、翌年以降に復活します。ただし年間投資枠(360万円)の上限は変わりません。</p></details><details><summary>iDeCoとの違いは?</summary><p>iDeCoは掛金が所得控除になり所得税・住民税が減る一方、原則60歳まで引き出せません。NISAは所得控除はありませんが、いつでも売却できます。</p></details>
+<details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
+<p><a href="../">← 手取り計算(トップ)へ</a></p>
+<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>© 2026 手取りラボ</p></footer>
+</main><script src="../calc.js"></script><script>
+(function(){const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\.0$/,"")+"万円";
+const sel=$("pref");if(sel)Object.keys(TedoriCalc.KENPO).forEach(p=>{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)});
+function sim(mo,ini,rate,yrs){const r=rate/100/12;let v=0,p=0,rows=[];const add=x=>{const c=Math.max(0,Math.min(x,1800e4-p));p+=c;v+=c;return c};
+ let annual=0;for(let y=1;y<=yrs;y++){let yAdd=0;if(y==1)yAdd+=add(Math.min(ini,3600000));for(let m=0;m<12;m++){yAdd+=add(Math.min(mo,3600000-yAdd));v*=1+r}if(y==1)annual=yAdd;rows.push([y,p,v])}return {v,p,rows,annual}}
+function run(){const mo=(+$("mo").value||0)*1e4,ini=(+$("ini").value||0)*1e4,rate=+$("rate").value||0,yrs=Math.min(Math.max(Math.round(+$("yrs").value||0),0),60),s=sim(mo,ini,rate,yrs),g=s.v-s.p;
+ $("res").textContent=man(s.v);$("gain").textContent=man(g);$("prin").textContent=man(s.p);$("tax").textContent=g>0?man(g*.20315):"0円";$("used").textContent=man(s.p)+" / 1,800万円";$("ann").textContent=man(s.annual);
+ const m=[];if(ini+mo*12>3600000)m.push("NISAで1年間に投資できるのは合計360万円(つみたて投資枠120万円+成長投資枠240万円)までのため、超える分は計算に入れていません。");
+ if(mo*12>1200000)m.push("毎月10万円を超える積立は、つみたて投資枠(年120万円)を超えるため、成長投資枠の利用が前提です。");
+ if(s.p>=1800e4)m.push("元本が生涯の非課税保有限度額1,800万円に達したため、その後は積立をせずに運用を続けた計算です。");
+ $("msg").textContent=m.join(" ");
+ let h="";s.rows.forEach(([y,p,v])=>{if(y%5==0||y==yrs||y==1)h+=`<tr><td>${y}年後</td><td>${man(p)}</td><td>${man(v)}</td><td>${man(v-p)}</td></tr>`});$("prog").innerHTML=h||"<tr><td colspan=4>積立期間を入力してください</td></tr>";}
+let h="";[1,2,3,5,10].forEach(x=>{h+=`<tr><td>${x}万円</td>`+[10,20,30].map(y=>`<td>${man(sim(x*1e4,0,3,y).v)}</td>`).join("")+"</tr>"});$("tbl").innerHTML=h;
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));run();})();
+</script></body></html>
