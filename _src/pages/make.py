@@ -4,7 +4,7 @@ style=src.split("<style>")[1].split("</style>")[0]
 def page(slug,title,desc,h1,sub,lead,body,script,faq):
     faqh="".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in faq)
     html=f'''<!DOCTYPE html>
-<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}|手取りラボ</title><meta name="description" content="{desc}">
 <link rel="canonical" href="https://tomococoa.github.io/tedori-lab/{slug}/"><style>{style}</style></head><body>
 <header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
@@ -14,7 +14,7 @@ def page(slug,title,desc,h1,sub,lead,body,script,faq):
 <h2>よくある質問</h2>{faqh}
 <details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
 <p><a href="../">← 手取り計算(トップ)へ</a></p>
-<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>© 2026 手取りラボ</p></footer>
+<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>© 2026 手取りラボ</p></footer>
 </main><script src="../calc.js"></script><script>
 (function(){{const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\\.0$/,"")+"万円";
 const sel=$("pref");if(sel)Object.keys(TedoriCalc.KENPO).forEach(p=>{{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)}});
