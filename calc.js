@@ -81,10 +81,14 @@
     // 社会保険料(賞与なし・標準報酬は月額をそのまま使う概算)
     let health = 0, pension = 0, koyo = 0;
     if (shaho) {
+      // 標準報酬月額の下限(健康保険58,000円・厚生年金88,000円)と上限を反映
       const monthly = income / 12;
       let hr = KENPO[pref] / 2 + SHIEN / 2 + (age >= 40 && age < 65 ? KAIGO / 2 : 0);
-      health = Math.round(Math.min(monthly, HEALTH_CAP) * hr / 100) * 12;
-      pension = Math.round(Math.min(monthly, PENSION_CAP) * KOSEI / 2 / 100) * 12;
+      health = Math.round(Math.min(Math.max(monthly, 58000), HEALTH_CAP) * hr / 100) * 12;
+      pension = Math.round(Math.min(Math.max(monthly, 88000), PENSION_CAP) * KOSEI / 2 / 100) * 12;
+    }
+    // 雇用保険: 社会保険加入時は原則加入。扶養内パートなど社保なしでも koyo:true で加入扱い
+    if (income > 0 && ((shaho && opt.koyo !== false) || (!shaho && opt.koyo === true))) {
       koyo = Math.round(income * KOYO_EMP / 100);
     }
     const shakai = health + pension + koyo;

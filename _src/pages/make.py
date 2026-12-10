@@ -165,3 +165,89 @@ let h="";[1,2,3,5,10].forEach(x=>{h+=`<tr><td>${x}万円</td>`+[10,20,30].map(y=
  [("利回りは何%で計算すればいい?","将来の利回りは誰にもわかりません。複数の利回り(0%・1%・3%など)で試し、結果に幅があることを前提に考えるのがおすすめです。値下がりして元本を下回ることもあります。"),
   ("途中で売ったら枠はどうなる?","売却した商品の購入時の金額(簿価)分の枠が、翌年以降に復活します。ただし年間投資枠(360万円)の上限は変わりません。"),
   ("iDeCoとの違いは?","iDeCoは掛金が所得控除になり所得税・住民税が減る一方、原則60歳まで引き出せません。NISAは所得控除はありませんが、いつでも売却できます。")])
+
+# 6. 年収の壁(パート年収別の手取り)
+page("nenshu-kabe","年収の壁 2026年版|パート年収別の手取りを社会保険あり・なしで比較",
+ "2026年(令和8年分)の年収の壁を整理。住民税119万円・扶養控除136万円・社会保険の扶養130万円・所得税178万円の壁と、2026年10月に撤廃された106万円の賃金要件を反映し、パートの年収別の手取りを社会保険あり・なしで比較できる無料ツール。",
+ "年収の壁とパートの手取り","2026年分の壁と、社会保険あり・なしの手取り比較",
+ "パート・アルバイトの年収を入れると、2026年分の税制と社会保険料率で手取りを計算し、どの「壁」を超えているかを表示します。勤務先の社会保険に入る場合と入らない場合を比べられます。",
+ '''<section class="card"><label for="inc">パートの年収(額面・交通費を除く)</label><div class="inc"><input id="inc" type="number" inputmode="decimal" value="130"><b>万円</b></div>'''+common_in+'''
+<label for="ins">社会保険(健康保険・厚生年金)</label><select id="ins"><option value="0">勤務先の社会保険に入らない(扶養内など)</option><option value="1">勤務先の社会保険に加入する</option></select>
+<label class="chk"><input id="ky" type="checkbox" checked> 雇用保険に加入している(週20時間以上の勤務など)</label>
+<label class="chk"><input id="st" type="checkbox"> 19歳以上23歳未満(親などの扶養に入っている学生など)</label></section>
+<section class="card" aria-live="polite"><div class="big"><small>年間の手取り(目安)</small><strong id="res">-</strong><div class="m">月あたり <b id="rm">-</b>/手取り率 <b id="rt">-</b></div></div>
+<div class="grid"><div class="kv"><small>健康保険+厚生年金(年)</small><b id="sh">-</b></div><div class="kv"><small>雇用保険(年)</small><b id="k">-</b></div>
+<div class="kv"><small>所得税(年)</small><b id="it">-</b></div><div class="kv"><small>住民税(年・翌年度分)</small><b id="jm">-</b></div></div>
+<h3 style="font-size:15px;margin:14px 0 6px">この年収で関係する壁</h3><ul id="walls" style="margin:0;padding-left:1.2em;font-size:14px;line-height:1.7"></ul>
+<p class="note" id="msg"></p></section>
+<h2>2026年分の主な「年収の壁」</h2><div style="overflow-x:auto"><table><thead><tr><th>年収(給与のみ)</th><th>何が起きるか</th></tr></thead><tbody>
+<tr><td>119万円超</td><td>本人に住民税がかかり始める(扶養のない単身・東京23区など。自治体によって少し低い場合あり。2027年度の住民税から)</td></tr>
+<tr><td>130万円以上</td><td>家族の社会保険(健康保険・年金)の扶養から外れ、勤務先の社会保険か国民健康保険・国民年金に加入(19歳以上23歳未満は150万円以上)</td></tr>
+<tr><td>136万円超</td><td>配偶者控除の対象外(配偶者特別控除に移る)/親などの扶養控除の対象外になる</td></tr>
+<tr><td>169万円超</td><td>配偶者特別控除が38万円から段階的に減る</td></tr>
+<tr><td>178万円超</td><td>本人に所得税がかかり始める(社会保険料の控除がない場合)</td></tr>
+<tr><td>207万円超</td><td>配偶者特別控除がなくなる</td></tr>
+<tr><td>(年収に関係なく)</td><td>週20時間以上・従業員51人以上の会社などで働く学生以外の人は、勤務先の社会保険に加入。月額8.8万円(年収約106万円)の賃金要件は2026年10月に撤廃</td></tr>
+</tbody></table></div>
+<p class="note">配偶者控除・配偶者特別控除は、扶養する側(配偶者)の合計所得金額が1,000万円以下の場合です。控除額は配偶者の所得により38万円・26万円・13万円などに分かれます。</p>
+<h2>年収別の手取り比較(東京都・30歳・雇用保険あり)</h2><div style="overflow-x:auto"><table><thead><tr><th>年収</th><th>社会保険なし</th><th>社会保険あり</th><th>差</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">「社会保険なし」は家族の扶養に入っている前提で、本人の保険料負担がない場合です。年収130万円以上で扶養から外れ、勤務先の社会保険にも入らない場合は、国民健康保険料(自治体ごとに異なる)と国民年金保険料がかかるため、この表より手取りが少なくなります。</p>
+<h2>計算の根拠</h2>
+<p class="note">・所得税:基礎控除(合計所得489万円以下は104万円)・給与所得控除の最低保障額74万円は、財務省「令和8年度税制改正の大綱の概要」(所得税の課税最低限を178万円まで特例的に引上げ)と国税庁「令和8年分 基礎控除等の改正に関するFAQ」によります。<br>
+・扶養親族・同一生計配偶者の合計所得金額要件(58万円→62万円)は同FAQ、配偶者特別控除の区分(配偶者の合計所得金額95万円以下で38万円、133万円超で0円)は国税庁タックスアンサーNo.2672によります。給与収入への換算は「収入−74万円」(給与収入219万1,000円未満)で計算しています。<br>
+・住民税:江戸川区「令和9年度 住民税の改正」(給与所得控除の最低保障額74万円、単身で非課税となる給与収入の目安119万円以下、扶養の要件136万円)によります。<br>
+・社会保険:厚生労働省「年収の壁への対応」(被扶養者の年収要件130万円未満、19歳以上23歳未満は150万円未満)、日本年金機構「2026年10月に社会保険の短時間労働者に係る賃金要件が撤廃されました」(週20時間以上・従業員51人以上・学生でないこと)によります。<br>
+・保険料率は協会けんぽの都道府県別料率と厚生年金18.3%(本人負担は半分)、標準報酬月額の下限(健康保険5.8万円・厚生年金8.8万円)を使った概算です。住民税は標準税率10%・均等割5,000円で計算しています。</p>''',
+ '''function wl(y,ins,st,r){const w=[],m=y/1e4;
+ w.push(r.jumin>0?"住民税がかかります(年"+yen(r.jumin)+")。":"住民税はかからない見込みです(119万円以下。自治体により異なります)。");
+ if(ins==0)w.push(m>=(st?150:130)?"家族の社会保険の扶養に入れません("+(st?150:130)+"万円以上)。国民健康保険・国民年金への加入が必要になり、手取りは上の表示より少なくなります。":"家族の社会保険の扶養に入れる年収です("+(st?150:130)+"万円未満。見込み年収で判定)。");
+ else w.push("勤務先の健康保険・厚生年金に加入するため、家族の社会保険の扶養からは外れます。将来の厚生年金が増え、病気やけがで休んだときの傷病手当金の対象になります。");
+ w.push(m<=136?"家族の扶養控除・配偶者控除の対象です(136万円以下)。":m<=169?"配偶者控除の対象外ですが、配偶者特別控除は満額の38万円です(169万円以下)。親などの扶養控除の対象外です。":m<=207?"配偶者特別控除が段階的に減ります(207万円超で0円)。":"配偶者特別控除の対象外です。");
+ w.push(r.incomeTax>0?"所得税がかかります(年"+yen(r.incomeTax)+")。":"所得税はかかりません。");return w}
+function run(){const y=(+$("inc").value||0)*1e4,ins=+$("ins").value,st=$("st").checked,r=TedoriCalc.calc({income:y,age:+$("age").value,pref:sel.value,shaho:ins==1,koyo:$("ky").checked});
+ $("res").textContent=yen(r.tedori);$("rm").textContent=yen(r.tedori/12);$("rt").textContent=y?(r.tedori/y*100).toFixed(1)+"%":"-";
+ $("sh").textContent=yen(r.health+r.pension);$("k").textContent=yen(r.koyo);$("it").textContent=yen(r.incomeTax);$("jm").textContent=yen(r.jumin);
+ $("walls").innerHTML=wl(y,ins,st,r).map(t=>"<li>"+t+"</li>").join("");
+ $("msg").textContent="配偶者控除・扶養控除の判定は、その年(1〜12月)の給与収入で行います。社会保険の扶養は、今後1年間の見込み年収(労働契約の内容など)で判定します。";}
+let h="";for(let y=100;y<=220;y+=10){const a=TedoriCalc.calc({income:y*1e4,age:30,pref:"東京都",shaho:false,koyo:true}),b=TedoriCalc.calc({income:y*1e4,age:30,pref:"東京都"});
+ h+=`<tr><td>${y}万円</td><td>${y>=130?"(扶養外)":yen(a.tedori)}</td><td>${yen(b.tedori)}</td><td>${y>=130?"-":yen(b.tedori-a.tedori)}</td></tr>`}$("tbl").innerHTML=h;''',
+ [("106万円の壁はなくなった?","2026年10月から、勤務先の社会保険に入る条件のうち「月額8.8万円(年収約106万円)以上」という賃金の要件がなくなりました。現在は、週20時間以上働き、従業員51人以上の会社などに勤める学生以外の人が加入の対象です。年収ではなく働く時間で決まるようになりました。"),
+  ("社会保険に入ると損?","手取りは保険料の分だけ減りますが、将来の老齢厚生年金が増え、障害厚生年金や、病気・出産で休んだときの傷病手当金・出産手当金の対象にもなります。手取りだけで判断せず、長い目で比べるのがおすすめです。"),
+  ("130万円と136万円の違いは?","130万円は社会保険(健康保険・年金)の扶養の基準で、今後1年間の見込み年収で判定します。136万円は税金(配偶者控除・扶養控除)の基準で、その年1〜12月の給与収入で判定します。判定する制度も時期も別のものです。")])
+
+# 7. 退職金の手取り
+page("taishokukin","退職金の手取り計算|退職所得控除と税金を勤続年数から計算",
+ "退職金の額と勤続年数を入れるだけで、退職所得控除・所得税・住民税と手取り額がわかる無料ツール。勤続5年以下の短期退職手当等・役員の特定役員退職手当等にも対応。勤続年数×退職金額の手取り早見表つき。",
+ "退職金の手取り計算","退職所得控除と税金を勤続年数から計算",
+ "退職金(退職一時金)は、ほかの所得と分けて課税され、勤続年数に応じた「退職所得控除」が差し引かれます。退職金の額と勤続年数から、所得税・住民税と手取りを計算します。社会保険料はかかりません。",
+ '''<section class="card"><div class="row"><div><label for="amt">退職金の額(額面)</label><div class="inc"><input id="amt" type="number" inputmode="decimal" value="2000"><b>万円</b></div></div>
+<div><label for="yrs">勤続年数(1年未満は切り上げ)</label><div class="inc"><input id="yrs" type="number" inputmode="numeric" value="30"><b>年</b></div></div></div>
+<label for="tp">退職時の立場</label><select id="tp"><option value="0">従業員(役員ではない)</option><option value="1">役員等</option></select>
+<label class="chk"><input id="dis" type="checkbox"> 障害者になったことが直接の原因で退職した</label></section>
+<section class="card" aria-live="polite"><div class="big"><small>退職金の手取り(目安)</small><strong id="res">-</strong><div class="m">税金の合計 <b id="tt">-</b>/手取り率 <b id="rt">-</b></div></div>
+<div class="grid"><div class="kv"><small>退職所得控除</small><b id="kj">-</b></div><div class="kv"><small>課税される退職所得</small><b id="so">-</b></div>
+<div class="kv"><small>所得税(復興特別所得税を含む)</small><b id="it">-</b></div><div class="kv"><small>住民税</small><b id="jm">-</b></div></div>
+<p class="note" id="msg"></p></section>
+<h2>退職所得控除の早見表</h2><div style="overflow-x:auto"><table><thead><tr><th>勤続年数</th><th>退職所得控除</th><th>勤続年数</th><th>退職所得控除</th></tr></thead><tbody id="kt"></tbody></table></div>
+<p class="note">退職金がこの金額以下なら、税金はかかりません(従業員の場合)。</p>
+<h2>勤続年数×退職金額の手取り早見表(従業員の場合)</h2><div style="overflow-x:auto"><table><thead><tr><th>退職金</th><th>勤続10年</th><th>20年</th><th>30年</th><th>38年</th><th>42年</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<h2>計算の根拠</h2>
+<p class="note">・退職所得控除(勤続20年以下は40万円×勤続年数・最低80万円、20年超は800万円+70万円×(勤続年数−20年)、障害者になったことが直接の原因の退職は100万円加算、1年未満の端数は1年に切上げ)と、退職所得の金額((収入−退職所得控除)×1/2。勤続5年以下の役員等は1/2なし、勤続5年以下の役員等以外は控除後300万円を超える部分に1/2なし)は、国税庁タックスアンサーNo.1420「退職金を受け取ったとき(退職所得)」によります。<br>
+・所得税は所得税の速算表で計算し、復興特別所得税(所得税額の2.1%)を加えています。<br>
+・住民税は、広島市「退職所得に対する住民税のあらまし」による分離課税の税率(市町村民税6%・道府県民税4%、退職所得の金額は1,000円未満切捨て、税額は100円未満切捨て)で計算しています。<br>
+・「退職所得の受給に関する申告書」を提出している前提です。提出しないと支払額の20.42%が源泉徴収され、確定申告で精算します。前年以前や同じ年にほかの退職金(iDeCo・企業型DCの一時金を含む)を受け取った場合は、控除額の計算が変わるため、このツールの結果と異なります。</p>''',
+ '''const RT=[[1950000,.05,0],[3300000,.1,97500],[6950000,.2,427500],[9000000,.23,636000],[18000000,.33,1536000],[40000000,.4,2796000],[Infinity,.45,4796000]];
+function kojo(n,dis){n=Math.max(1,Math.ceil(n));return (n<=20?Math.max(400000*n,800000):8000000+700000*(n-20))+(dis?1000000:0)}
+function tx(amt,n,yaku,dis){const k=kojo(n,dis),a=Math.max(0,amt-k);let s;n=Math.max(1,Math.ceil(n));
+ if(n>5)s=a/2;else if(yaku)s=a;else s=a<=3000000?a/2:1500000+(a-3000000);s=Math.floor(s/1000)*1000;
+ let it=0;if(s>0){for(const[l,r,d]of RT)if(s<=l){it=Math.floor((s*r-d)*1.021);break}}
+ const jm=Math.floor(s*.06/100)*100+Math.floor(s*.04/100)*100;return {k,s,it,jm,net:amt-it-jm}}
+function run(){const amt=(+$("amt").value||0)*1e4,n=+$("yrs").value||0,yaku=$("tp").value=="1",r=tx(amt,n,yaku,$("dis").checked);
+ $("res").textContent=yen(r.net);$("tt").textContent=yen(r.it+r.jm);$("rt").textContent=amt?(r.net/amt*100).toFixed(1)+"%":"-";
+ $("kj").textContent=yen(r.k);$("so").textContent=yen(r.s);$("it").textContent=yen(r.it);$("jm").textContent=yen(r.jm);
+ const c=Math.max(1,Math.ceil(n));$("msg").textContent=(c<=5?(yaku?"勤続5年以下の役員等の退職金(特定役員退職手当等)のため、1/2の計算がありません。":"勤続5年以下のため短期退職手当等として、控除後300万円を超える部分は1/2になりません。"):"控除後の金額の1/2に課税されます。")+(r.s==0?" 退職所得控除の範囲内のため、税金はかかりません。":"");}
+let h="";for(let i=0;i<8;i++){const a=[1,3,5,10,15,20,25,30][i],b=[32,35,36,37,38,40,42,45][i];h+=`<tr><td>${a}年</td><td>${man(kojo(a))}</td><td>${b}年</td><td>${man(kojo(b))}</td></tr>`}$("kt").innerHTML=h;
+h="";[500,1000,1500,2000,2500,3000,4000].forEach(v=>{h+=`<tr><td>${v}万円</td>`+[10,20,30,38,42].map(n=>`<td>${man(tx(v*1e4,n,false,false).net)}</td>`).join("")+"</tr>"});$("tbl").innerHTML=h;''',
+ [("退職金に社会保険料はかかる?","退職金(退職一時金)には健康保険料・厚生年金保険料・雇用保険料はかかりません。かかるのは所得税(復興特別所得税を含む)と住民税で、通常は支払時に差し引かれます。"),
+  ("確定申告は必要?","会社に「退職所得の受給に関する申告書」を提出していれば、源泉徴収で課税が完了するため原則不要です。提出していない場合は20.42%が差し引かれるため、確定申告で精算します。"),
+  ("勤続年数に端数があるときは?","1年未満の端数は1年に切り上げます。たとえば勤続10年2か月なら11年として計算します。")])

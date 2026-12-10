@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>退職金の手取り計算|退職所得控除と税金を勤続年数から計算|手取りラボ</title><meta name="description" content="退職金の額と勤続年数を入れるだけで、退職所得控除・所得税・住民税と手取り額がわかる無料ツール。勤続5年以下の短期退職手当等・役員の特定役員退職手当等にも対応。勤続年数×退職金額の手取り早見表つき。">
+<link rel="canonical" href="https://tomococoa.github.io/tedori-lab/taishokukin/"><style>
+:root{--ink:#1d2430;--sub:#5b6575;--line:#e3e7ee;--bg:#f6f8fb;--card:#fff;--accent:#0f7b5f;--accent2:#e8f5f0;--warn:#a15c00}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.brand{display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:700}.brand span{color:var(--accent)}
+.pr{font-size:12px;color:var(--sub);padding:6px 0;border-top:1px dashed var(--line)}
+h1{font-size:22px;line-height:1.4;margin:22px 0 6px}.lead{color:var(--sub);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input,select{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inc{display:flex;align-items:center;gap:8px}.inc input{font-size:26px;font-weight:700;text-align:right}.inc b{font-size:18px;white-space:nowrap}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:12px}.chk input{width:auto}
+.big{text-align:center;background:var(--accent2);border-radius:12px;padding:16px;margin-top:6px}
+.big small{display:block;color:var(--sub);font-size:13px}.big strong{font-size:34px;color:var(--accent)}
+.big .m{font-size:15px;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kv{background:var(--bg);border-radius:10px;padding:10px}.kv small{display:block;color:var(--sub);font-size:12px}.kv b{font-size:18px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px}
+.bar i{display:block}.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sub);margin-top:6px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:var(--c)}
+.furu{border:2px solid var(--accent);}.furu strong{font-size:28px;color:var(--accent)}
+.cta{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:13px;border-radius:10px;margin-top:10px}
+.cta.off{background:#c9d1dc;pointer-events:none}
+h2{font-size:18px;margin:28px 0 8px;padding-left:10px;border-left:4px solid var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}thead th{background:var(--bg);font-size:12px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub)}details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.badge{display:inline-block;font-size:11px;background:#fff3e0;color:var(--warn);border-radius:6px;padding:1px 6px;margin-left:4px}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
+<div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
+<main class="wrap"><h1>退職金の手取り計算<br><small style="font-size:15px;color:var(--sub)">退職所得控除と税金を勤続年数から計算</small></h1><p class="lead">退職金(退職一時金)は、ほかの所得と分けて課税され、勤続年数に応じた「退職所得控除」が差し引かれます。退職金の額と勤続年数から、所得税・住民税と手取りを計算します。社会保険料はかかりません。</p>
+<section class="card"><div class="row"><div><label for="amt">退職金の額(額面)</label><div class="inc"><input id="amt" type="number" inputmode="decimal" value="2000"><b>万円</b></div></div>
+<div><label for="yrs">勤続年数(1年未満は切り上げ)</label><div class="inc"><input id="yrs" type="number" inputmode="numeric" value="30"><b>年</b></div></div></div>
+<label for="tp">退職時の立場</label><select id="tp"><option value="0">従業員(役員ではない)</option><option value="1">役員等</option></select>
+<label class="chk"><input id="dis" type="checkbox"> 障害者になったことが直接の原因で退職した</label></section>
+<section class="card" aria-live="polite"><div class="big"><small>退職金の手取り(目安)</small><strong id="res">-</strong><div class="m">税金の合計 <b id="tt">-</b>/手取り率 <b id="rt">-</b></div></div>
+<div class="grid"><div class="kv"><small>退職所得控除</small><b id="kj">-</b></div><div class="kv"><small>課税される退職所得</small><b id="so">-</b></div>
+<div class="kv"><small>所得税(復興特別所得税を含む)</small><b id="it">-</b></div><div class="kv"><small>住民税</small><b id="jm">-</b></div></div>
+<p class="note" id="msg"></p></section>
+<h2>退職所得控除の早見表</h2><div style="overflow-x:auto"><table><thead><tr><th>勤続年数</th><th>退職所得控除</th><th>勤続年数</th><th>退職所得控除</th></tr></thead><tbody id="kt"></tbody></table></div>
+<p class="note">退職金がこの金額以下なら、税金はかかりません(従業員の場合)。</p>
+<h2>勤続年数×退職金額の手取り早見表(従業員の場合)</h2><div style="overflow-x:auto"><table><thead><tr><th>退職金</th><th>勤続10年</th><th>20年</th><th>30年</th><th>38年</th><th>42年</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<h2>計算の根拠</h2>
+<p class="note">・退職所得控除(勤続20年以下は40万円×勤続年数・最低80万円、20年超は800万円+70万円×(勤続年数−20年)、障害者になったことが直接の原因の退職は100万円加算、1年未満の端数は1年に切上げ)と、退職所得の金額((収入−退職所得控除)×1/2。勤続5年以下の役員等は1/2なし、勤続5年以下の役員等以外は控除後300万円を超える部分に1/2なし)は、国税庁タックスアンサーNo.1420「退職金を受け取ったとき(退職所得)」によります。<br>
+・所得税は所得税の速算表で計算し、復興特別所得税(所得税額の2.1%)を加えています。<br>
+・住民税は、広島市「退職所得に対する住民税のあらまし」による分離課税の税率(市町村民税6%・道府県民税4%、退職所得の金額は1,000円未満切捨て、税額は100円未満切捨て)で計算しています。<br>
+・「退職所得の受給に関する申告書」を提出している前提です。提出しないと支払額の20.42%が源泉徴収され、確定申告で精算します。前年以前や同じ年にほかの退職金(iDeCo・企業型DCの一時金を含む)を受け取った場合は、控除額の計算が変わるため、このツールの結果と異なります。</p>
+<h2>よくある質問</h2><details><summary>退職金に社会保険料はかかる?</summary><p>退職金(退職一時金)には健康保険料・厚生年金保険料・雇用保険料はかかりません。かかるのは所得税(復興特別所得税を含む)と住民税で、通常は支払時に差し引かれます。</p></details><details><summary>確定申告は必要?</summary><p>会社に「退職所得の受給に関する申告書」を提出していれば、源泉徴収で課税が完了するため原則不要です。提出していない場合は20.42%が差し引かれるため、確定申告で精算します。</p></details><details><summary>勤続年数に端数があるときは?</summary><p>1年未満の端数は1年に切り上げます。たとえば勤続10年2か月なら11年として計算します。</p></details>
+<details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
+<p><a href="../">← 手取り計算(トップ)へ</a></p>
+<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>© 2026 手取りラボ</p></footer>
+</main><script src="../calc.js"></script><script>
+(function(){const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\.0$/,"")+"万円";
+const sel=$("pref");if(sel)Object.keys(TedoriCalc.KENPO).forEach(p=>{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)});
+const RT=[[1950000,.05,0],[3300000,.1,97500],[6950000,.2,427500],[9000000,.23,636000],[18000000,.33,1536000],[40000000,.4,2796000],[Infinity,.45,4796000]];
+function kojo(n,dis){n=Math.max(1,Math.ceil(n));return (n<=20?Math.max(400000*n,800000):8000000+700000*(n-20))+(dis?1000000:0)}
+function tx(amt,n,yaku,dis){const k=kojo(n,dis),a=Math.max(0,amt-k);let s;n=Math.max(1,Math.ceil(n));
+ if(n>5)s=a/2;else if(yaku)s=a;else s=a<=3000000?a/2:1500000+(a-3000000);s=Math.floor(s/1000)*1000;
+ let it=0;if(s>0){for(const[l,r,d]of RT)if(s<=l){it=Math.floor((s*r-d)*1.021);break}}
+ const jm=Math.floor(s*.06/100)*100+Math.floor(s*.04/100)*100;return {k,s,it,jm,net:amt-it-jm}}
+function run(){const amt=(+$("amt").value||0)*1e4,n=+$("yrs").value||0,yaku=$("tp").value=="1",r=tx(amt,n,yaku,$("dis").checked);
+ $("res").textContent=yen(r.net);$("tt").textContent=yen(r.it+r.jm);$("rt").textContent=amt?(r.net/amt*100).toFixed(1)+"%":"-";
+ $("kj").textContent=yen(r.k);$("so").textContent=yen(r.s);$("it").textContent=yen(r.it);$("jm").textContent=yen(r.jm);
+ const c=Math.max(1,Math.ceil(n));$("msg").textContent=(c<=5?(yaku?"勤続5年以下の役員等の退職金(特定役員退職手当等)のため、1/2の計算がありません。":"勤続5年以下のため短期退職手当等として、控除後300万円を超える部分は1/2になりません。"):"控除後の金額の1/2に課税されます。")+(r.s==0?" 退職所得控除の範囲内のため、税金はかかりません。":"");}
+let h="";for(let i=0;i<8;i++){const a=[1,3,5,10,15,20,25,30][i],b=[32,35,36,37,38,40,42,45][i];h+=`<tr><td>${a}年</td><td>${man(kojo(a))}</td><td>${b}年</td><td>${man(kojo(b))}</td></tr>`}$("kt").innerHTML=h;
+h="";[500,1000,1500,2000,2500,3000,4000].forEach(v=>{h+=`<tr><td>${v}万円</td>`+[10,20,30,38,42].map(n=>`<td>${man(tx(v*1e4,n,false,false).net)}</td>`).join("")+"</tr>"});$("tbl").innerHTML=h;
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));run();})();
+</script></body></html>
