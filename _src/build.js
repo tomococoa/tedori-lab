@@ -23,7 +23,7 @@ const html = fs.readFileSync("template.html", "utf8").replace("<!--TABLE-->", ta
 fs.writeFileSync("../index.html", html);
 fs.copyFileSync("calc.js", "../calc.js");
 fs.writeFileSync("../robots.txt", "User-agent: *\nAllow: /\nSitemap: https://tomococoa.github.io/tedori-lab/sitemap.xml\n");
-const pages=["","nenshu-up/","furusato/","genzei-2026/","gesshu/","shitsugyo/","nisa/","nenshu-kabe/","taishokukin/"];
+const pages=["","nenshu-up/","furusato/","genzei-2026/","gesshu/","shitsugyo/","nisa/","nenshu-kabe/","taishokukin/","fukugyo/"];
 fs.writeFileSync("../sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(p=>`<url><loc>https://tomococoa.github.io/tedori-lab/${p}</loc><lastmod>2026-12-06</lastmod></url>`).join("")}</urlset>
 `);

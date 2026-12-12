@@ -94,7 +94,9 @@
     const shakai = health + pension + koyo;
 
     const kyuyoShotoku = income - kyuyoKojo(income, year);
-    const gokei = kyuyoShotoku;
+    // 給与以外の所得(副業の雑所得・事業所得など。収入−必要経費)を合計所得に加える
+    const extra = Math.max(0, Math.floor(opt.extra || 0));
+    const gokei = kyuyoShotoku + extra;
 
     // 所得税
     const [spI, spJ] = spouse ? haigusha(gokei) : [0, 0];

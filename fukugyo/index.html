@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>副業の税金計算 2026年版|20万円ルールと増える所得税・住民税|手取りラボ</title><meta name="description" content="本業の年収と副業の収入・経費を入れるだけで、副業で増える所得税・住民税と副業の手取り、確定申告が必要かどうか(20万円ルール)がわかる無料ツール。2026年分(令和8年分)の税制に対応。">
+<link rel="canonical" href="https://tomococoa.github.io/tedori-lab/fukugyo/"><style>
+:root{--ink:#1d2430;--sub:#5b6575;--line:#e3e7ee;--bg:#f6f8fb;--card:#fff;--accent:#0f7b5f;--accent2:#e8f5f0;--warn:#a15c00}
+*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:760px;margin:0 auto;padding:0 16px}
+.brand{display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:700}.brand span{color:var(--accent)}
+.pr{font-size:12px;color:var(--sub);padding:6px 0;border-top:1px dashed var(--line)}
+h1{font-size:22px;line-height:1.4;margin:22px 0 6px}.lead{color:var(--sub);margin:0 0 16px;font-size:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}
+label{display:block;font-size:13px;color:var(--sub);margin:10px 0 4px}
+input,select{width:100%;font-size:18px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.inc{display:flex;align-items:center;gap:8px}.inc input{font-size:26px;font-weight:700;text-align:right}.inc b{font-size:18px;white-space:nowrap}
+.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--ink);margin-top:12px}.chk input{width:auto}
+.big{text-align:center;background:var(--accent2);border-radius:12px;padding:16px;margin-top:6px}
+.big small{display:block;color:var(--sub);font-size:13px}.big strong{font-size:34px;color:var(--accent)}
+.big .m{font-size:15px;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.kv{background:var(--bg);border-radius:10px;padding:10px}.kv small{display:block;color:var(--sub);font-size:12px}.kv b{font-size:18px}
+.bar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin-top:12px}
+.bar i{display:block}.legend{display:flex;flex-wrap:wrap;gap:10px;font-size:12px;color:var(--sub);margin-top:6px}
+.legend span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;background:var(--c)}
+.furu{border:2px solid var(--accent);}.furu strong{font-size:28px;color:var(--accent)}
+.cta{display:block;text-align:center;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;padding:13px;border-radius:10px;margin-top:10px}
+.cta.off{background:#c9d1dc;pointer-events:none}
+h2{font-size:18px;margin:28px 0 8px;padding-left:10px;border-left:4px solid var(--accent)}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#fff}th,td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:right}
+th:first-child,td:first-child{text-align:left}thead th{background:var(--bg);font-size:12px;color:var(--sub)}
+.note{font-size:12px;color:var(--sub)}details{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:8px 0}
+summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;border-top:1px solid var(--line);font-size:12px;color:var(--sub)}
+.badge{display:inline-block;font-size:11px;background:#fff3e0;color:var(--warn);border-radius:6px;padding:1px 6px;margin-left:4px}
+</style></head><body>
+<header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
+<div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
+<main class="wrap"><h1>副業の税金計算<br><small style="font-size:15px;color:var(--sub)">増える所得税・住民税と、20万円ルールの判定</small></h1><p class="lead">会社員が給与以外に副業(業務委託・ネット販売・執筆など)で所得を得た場合に、本業の給与と合算して増える所得税(復興特別所得税を含む)と住民税を計算します。副業の所得は「収入−必要経費」です。</p>
+<section class="card"><label for="inc">本業の年収(額面の給与)</label><div class="inc"><input id="inc" type="number" inputmode="numeric" value="500"><b>万円</b></div>
+<div class="row"><div><label for="sr">副業の収入(年間)</label><div class="inc"><input id="sr" type="number" inputmode="decimal" value="30"><b>万円</b></div></div>
+<div><label for="ex">副業の必要経費(年間)</label><div class="inc"><input id="ex" type="number" inputmode="decimal" value="5"><b>万円</b></div></div></div><div class="row"><div><label for="age">年齢</label><input id="age" type="number" inputmode="numeric" value="30"></div>
+<div><label for="pref">勤務地</label><select id="pref"></select></div></div></section>
+<section class="card" aria-live="polite"><div class="big"><small>副業で増える税金(年間)</small><strong id="res">-</strong><div class="m">副業の手取り <b id="net">-</b>/税負担率 <b id="rt">-</b></div></div>
+<div class="grid"><div class="kv"><small>副業の所得(収入−経費)</small><b id="so">-</b></div><div class="kv"><small>副業を含めた所得税率</small><b id="mr">-</b></div>
+<div class="kv"><small>増える所得税</small><b id="it">-</b></div><div class="kv"><small>増える住民税</small><b id="jm">-</b></div></div>
+<h3 style="font-size:15px;margin:14px 0 6px">確定申告は必要?</h3><p id="judge" style="margin:0;font-size:14px;line-height:1.7"></p>
+<p class="note">副業先で所得税が源泉徴収されている場合(原稿料・デザイン料などの報酬)は、確定申告でこの増税額との差額を精算します。社会保険料は本業の給与で決まるため、業務委託などの副業では増えない前提です(副業先でも雇用されて社会保険に入る場合を除く)。</p></section>
+<h2>本業の年収×副業の所得で増える税金(東京都・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>本業の年収</th><th>副業10万円</th><th>20万円</th><th>50万円</th><th>100万円</th><th>200万円</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">「副業○万円」は収入から経費を引いた所得の金額です。表の金額は所得税(復興特別所得税を含む)と住民税の増加額の合計です。</p>
+<h2>20万円ルールの整理</h2><div style="overflow-x:auto"><table><thead><tr><th>副業の所得(給与以外)</th><th>所得税の確定申告</th><th>住民税の申告</th></tr></thead><tbody>
+<tr><td>20万円以下</td><td>原則不要(医療費控除・ふるさと納税などで確定申告をする場合は、副業の所得も含めて申告)</td><td>必要(確定申告をしない場合、お住まいの市区町村へ申告)</td></tr>
+<tr><td>20万円超</td><td>必要</td><td>確定申告をすれば不要(確定申告の内容が市区町村に送られます)</td></tr>
+</tbody></table></div>
+<p class="note">給与を1か所から受け、年末調整を受けている会社員の場合です。2か所以上から給与を受けている(副業もアルバイトなどの給与)場合は、年末調整をされなかった給与の収入金額と給与以外の所得の合計で20万円を判定します。給与の収入金額が2,000万円を超える方は、副業の有無にかかわらず確定申告が必要です。</p>
+<h2>計算の根拠</h2>
+<p class="note">・確定申告が必要な人の基準(給与を1か所から受けていて、給与所得・退職所得以外の所得金額の合計額が20万円を超える人など)は、国税庁タックスアンサーNo.1900「給与所得者で確定申告が必要な人」によります。<br>
+・20万円以下で確定申告をしない場合も住民税の申告が必要なことは、横浜市「給与以外に副収入がある場合の住民税の申告は」・名古屋市「市民税・県民税の申告に関するQ&A」(住民税には所得税のような申告の省略範囲はない)によります。<br>
+・所得税・住民税は、トップページと同じ計算(令和8年分の所得税:基礎控除・給与所得控除の改正後、復興特別所得税2.1%/令和9年度の住民税:標準税率10%・均等割5,000円/2026年度の協会けんぽ・厚生年金・雇用保険の料率)で、副業の所得を本業の給与所得に加えた場合と加えない場合の差を出しています。合計所得金額が489万円を超えると所得税の基礎控除が小さくなる影響も含みます。<br>
+・青色申告特別控除、副業での損失と他の所得との損益通算、源泉徴収された税額の精算は計算に含みません。</p>
+<h2>よくある質問</h2><details><summary>副業が20万円以下なら税金はかからない?</summary><p>かかります。20万円ルールは所得税の確定申告が不要になる基準で、所得税・住民税がかからないという意味ではありません。住民税は申告して納める必要があります。</p></details><details><summary>20万円は収入?所得?</summary><p>所得(収入から必要経費を引いた金額)で判定します。たとえば収入30万円・経費12万円なら所得は18万円です。</p></details><details><summary>副業の税金はいつ払う?</summary><p>所得税は確定申告をして原則3月15日までに納めます。住民税は翌年6月以降に、本業の給与からの天引きなどで納めます。</p></details>
+<details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
+<p><a href="../">← 手取り計算(トップ)へ</a></p>
+<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>© 2026 手取りラボ</p></footer>
+</main><script src="../calc.js"></script><script>
+(function(){const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\.0$/,"")+"万円";
+const sel=$("pref");if(sel)Object.keys(TedoriCalc.KENPO).forEach(p=>{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)});
+function df(y,s,age,p){const a=TedoriCalc.calc({income:y,age,pref:p}),b=TedoriCalc.calc({income:y,age,pref:p,extra:s});return {a,b,i:b.incomeTax-a.incomeTax,j:b.jumin-a.jumin}}
+function run(){const y=(+$("inc").value||0)*1e4,rv=(+$("sr").value||0)*1e4,ex=(+$("ex").value||0)*1e4,s=Math.max(0,rv-ex),r=df(y,s,+$("age").value,sel.value),t=r.i+r.j;
+ $("res").textContent=yen(t);$("net").textContent=yen(rv-ex-t);$("rt").textContent=s?(t/s*100).toFixed(1)+"%":"-";
+ $("so").textContent=yen(s);$("mr").textContent=(r.b.marginal*100)+"%";$("it").textContent=yen(r.i);$("jm").textContent=yen(r.j);
+ $("judge").textContent=s>200000?"副業の所得が20万円を超えるため、所得税の確定申告が必要です(翌年2月16日〜3月15日が原則の期間)。確定申告をすれば、住民税の申告は別にしなくてかまいません。":s>0?"副業の所得が20万円以下のため、ほかに申告する理由がなければ所得税の確定申告は不要です。ただし住民税には20万円ルールがないため、お住まいの市区町村に住民税の申告が必要です。医療費控除やふるさと納税(6自治体以上)などで確定申告をする場合は、副業の所得も含めて申告します。":"副業の所得がない(収入が経費以下)の場合、増える税金はありません。";}
+let h="";[300,400,500,600,800,1000].forEach(y=>{h+=`<tr><td>${y}万円</td>`+[10,20,50,100,200].map(s=>{const r=df(y*1e4,s*1e4,30,"東京都");return `<td>${yen(r.i+r.j)}</td>`}).join("")+"</tr>"});$("tbl").innerHTML=h;
+document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));run();})();
+</script></body></html>
