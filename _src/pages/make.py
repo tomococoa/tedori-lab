@@ -3,10 +3,16 @@ src=open("../index.html",encoding="utf-8").read()
 style=src.split("<style>")[1].split("</style>")[0]
 def page(slug,title,desc,h1,sub,lead,body,script,faq):
     faqh="".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in faq)
+    url=f"https://tomococoa.github.io/tedori-lab/{slug}/"
+    strip=lambda t:re.sub(r"<[^>]+>","",t)
+    ld=[{"@context":"https://schema.org","@type":"WebApplication","name":f"{title}|手取りラボ","url":url,"description":desc,"applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@type":"WebSite","name":"手取りラボ","url":"https://tomococoa.github.io/tedori-lab/"}}]
+    if faq: ld.append({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":strip(q),"acceptedAnswer":{"@type":"Answer","text":strip(a)}} for q,a in faq]})
+    ldh="".join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>' for x in ld)
+    ogh=f'<meta property="og:title" content="{title}|手取りラボ"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="手取りラボ"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary">'
     html=f'''<!DOCTYPE html>
 <html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}|手取りラボ</title><meta name="description" content="{desc}">
-<link rel="canonical" href="https://tomococoa.github.io/tedori-lab/{slug}/"><style>{style}</style></head><body>
+<link rel="canonical" href="https://tomococoa.github.io/tedori-lab/{slug}/">{ogh}{ldh}<style>{style}</style></head><body>
 <header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
 <div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
 <main class="wrap"><h1>{h1}<br><small style="font-size:15px;color:var(--sub)">{sub}</small></h1><p class="lead">{lead}</p>
