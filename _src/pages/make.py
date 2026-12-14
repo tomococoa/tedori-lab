@@ -20,7 +20,7 @@ def page(slug,title,desc,h1,sub,lead,body,script,faq):
 <h2>よくある質問</h2>{faqh}
 <details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
 <p><a href="../">← 手取り計算(トップ)へ</a></p>
-<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>© 2026 手取りラボ</p></footer>
+<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>姉妹サイト:<a href="https://tomococoa.github.io/sumahodai-lab/">スマホ代ラボ(スマホ料金の比較・診断)</a> / <a href="https://tomococoa.github.io/gimuka-lab/">義務化対応ラボ(カスハラ対策義務化の書類作成)</a></p><p>© 2026 手取りラボ</p></footer>
 </main><script src="../calc.js"></script><script>
 (function(){{const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\\.0$/,"")+"万円";
 const sel=$("pref");if(sel)Object.keys(TedoriCalc.KENPO).forEach(p=>{{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)}});
