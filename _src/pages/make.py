@@ -1,6 +1,34 @@
 import re,os,subprocess,json
 src=open("../index.html",encoding="utf-8").read()
 style=src.split("<style>")[1].split("</style>")[0]
+# 「あわせて読みたい」(関連ツール)。新しいページを作ったら TOOLS と RELATED に1行ずつ足す。
+TOOLS={
+ "":("年収を入れるだけ","年収から手取り計算"),
+ "furusato":("家族構成別","ふるさと納税の上限"),
+ "genzei-2026":("2025年と比較","2026年の減税額"),
+ "nenshu-up":("転職・昇給前に","年収アップ時の手取り"),
+ "gesshu":("毎月の給料から","月収から手取り計算"),
+ "shitsugyo":("退職・転職のときに","失業保険の金額"),
+ "nisa":("積立額と利回りから","新NISAシミュレーター"),
+ "nenshu-kabe":("パート・扶養の人に","年収の壁と手取り"),
+ "taishokukin":("勤続年数から","退職金の手取り"),
+ "fukugyo":("20万円ルールも確認","副業の税金"),
+}
+RELATED={
+ "furusato":["genzei-2026","fukugyo","nenshu-up",""],
+ "genzei-2026":["furusato","nenshu-kabe","gesshu",""],
+ "nenshu-up":["gesshu","furusato","fukugyo","shitsugyo"],
+ "gesshu":["","nenshu-up","nenshu-kabe","genzei-2026"],
+ "shitsugyo":["taishokukin","nenshu-up","fukugyo"],
+ "nisa":["furusato","fukugyo","taishokukin"],
+ "nenshu-kabe":["gesshu","fukugyo","genzei-2026","furusato"],
+ "taishokukin":["shitsugyo","nisa","nenshu-up"],
+ "fukugyo":["furusato","nenshu-kabe","nenshu-up","gesshu"],
+}
+def related(slug):
+    rel=RELATED.get(slug) or [x for x in ["","furusato","fukugyo","nenshu-up"] if x!=slug][:3]
+    items="".join(f'<a class="kv" href="../{x+"/" if x else ""}" style="text-decoration:none;color:inherit"><small>{TOOLS[x][0]}</small><b>{TOOLS[x][1]}</b></a>' for x in rel)
+    return f'<!--RELATED--><h2>あわせて読みたい</h2>\n<div class="grid">{items}</div><!--/RELATED-->'
 def page(slug,title,desc,h1,sub,lead,body,script,faq):
     faqh="".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in faq)
     url=f"https://tomococoa.github.io/tedori-lab/{slug}/"
@@ -19,6 +47,7 @@ def page(slug,title,desc,h1,sub,lead,body,script,faq):
 {body}
 <h2>よくある質問</h2>{faqh}
 <details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
+{related(slug)}
 <p><a href="../">← 手取り計算(トップ)へ</a></p>
 <footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>姉妹サイト:<a href="https://tomococoa.github.io/sumahodai-lab/">スマホ代ラボ(スマホ料金の比較・診断)</a> / <a href="https://tomococoa.github.io/gimuka-lab/">義務化対応ラボ(カスハラ対策義務化の書類作成)</a></p><p>© 2026 手取りラボ</p></footer>
 </main><script src="../calc.js"></script><script>
@@ -292,3 +321,9 @@ let h="";[300,400,500,600,800,1000].forEach(y=>{h+=`<tr><td>${y}万円</td>`+[10
  [("副業が20万円以下なら税金はかからない?","かかります。20万円ルールは所得税の確定申告が不要になる基準で、所得税・住民税がかからないという意味ではありません。住民税は申告して納める必要があります。"),
   ("20万円は収入?所得?","所得(収入から必要経費を引いた金額)で判定します。たとえば収入30万円・経費12万円なら所得は18万円です。"),
   ("副業の税金はいつ払う?","所得税は確定申告をして原則3月15日までに納めます。住民税は翌年6月以降に、本業の給与からの天引きなどで納めます。")])
+
+# 手書きページ(nenshu-up)の「あわせて読みたい」も同じ定義から差し替える
+_p="../nenshu-up/index.html";_h=open(_p,encoding="utf-8").read()
+if "<!--RELATED-->" in _h: _h=re.sub(r"<!--RELATED-->.*?<!--/RELATED-->",lambda m:related("nenshu-up"),_h,flags=re.S)
+else: _h=_h.replace('<p><a href="../">← 手取り計算(トップ)へ</a></p>',related("nenshu-up")+'\n<p><a href="../">← 手取り計算(トップ)へ</a></p>',1)
+open(_p,"w",encoding="utf-8").write(_h)
