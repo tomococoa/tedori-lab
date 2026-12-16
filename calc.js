@@ -102,14 +102,16 @@
     const [spI, spJ] = spouse ? haigusha(gokei) : [0, 0];
     const depI = deps * 380000 + specialDeps * 630000;
     const depJ = deps * 330000 + specialDeps * 450000;
-    const kojoI = shakai + kisoIncomeTax(gokei, year) + spI + depI;
+    // ほかの所得控除(医療費控除など)。所得税・住民税の両方から引く
+    const kojoX = Math.max(0, Math.floor(opt.kojo || 0));
+    const kojoI = shakai + kisoIncomeTax(gokei, year) + spI + depI + kojoX;
     const taxableI = Math.max(0, floorTo(gokei - kojoI, 1000));
     const { rate, ded } = incomeTaxRate(taxableI);
     const baseTax = Math.max(0, taxableI * rate - ded);
     const incomeTax = floorTo(baseTax * 1.021, 100);
 
     // 住民税(標準税率10%、均等割5,000円)
-    const kojoJ = shakai + kisoJumin(gokei) + spJ + depJ;
+    const kojoJ = shakai + kisoJumin(gokei) + spJ + depJ + kojoX;
     const taxableJ = Math.max(0, floorTo(gokei - kojoJ, 1000));
     const jintekiDiff = 50000 + (spouse && gokei <= 9000000 ? 50000 : 0) + deps * 50000 + specialDeps * 180000;
     let chosei = 0;
