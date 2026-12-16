@@ -1,0 +1,29 @@
+# Tells Bing and other IndexNow search engines about new or changed pages after each push.
+# Manual run (Actions > indexnow > Run workflow) sends every URL in the sitemap.
+name: indexnow
+on:
+  push:
+    branches: [main]
+    paths:
+      - '**.html'
+      - 'sitemap.xml'
+      - '*.txt'
+  workflow_dispatch:
+concurrency: indexnow
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - run: python3 .github/indexnow.py
+        env:
+          SITE_BASE: https://tomococoa.github.io/tedori-lab
+          SITE_DIR: .
+          INDEXNOW_KEY: 29436e6594422f2b26c0e884b4bcbf68
+          MODE: ${{ github.event_name == 'workflow_dispatch' && 'all' || 'changed' }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
