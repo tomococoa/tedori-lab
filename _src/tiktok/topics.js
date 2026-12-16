@@ -10,6 +10,17 @@ const BASE = "独身・東京都・30歳・会社員・賞与なし";
 const NOTE = ["※" + BASE + "の概算", "※2026年(令和8年分)の税制で計算した目安です"];
 const C = (o) => calc(Object.assign({ income: 5000000 }, o));
 const TAGS = "#手取り #お金の話 #年収 #給料";
+// 説明文に必ず入れるサイト案内。「手取りラボ」で検索ではGoogleに出てこない(2026-12-16確認)ので、URLを文字でそのまま書く。
+// TikTokの説明文のURLはタップできない(文字として表示されるだけ)。プロフィールのウェブサイト欄が使えるようになったら
+// 「プロフィールのリンクから」も足してよい。
+const SITE_LINE = "▶自分の条件で無料計算「手取りラボ」 tomococoa.github.io/tedori-lab";
+// caption の本文から古い「〜「手取りラボ」で検索」を外し、本文とハッシュタグの間に SITE_LINE を入れる。
+function withSite(caption) {
+  const i = caption.indexOf(" #");
+  let body = i < 0 ? caption : caption.slice(0, i), tags = i < 0 ? "" : caption.slice(i + 1);
+  body = body.replace(/(自分の条件で計算するなら|計算は)「手取りラボ」で検索\s*$/, "").trim();
+  return body + " " + SITE_LINE + (tags ? " " + tags : "");
+}
 
 const TOPICS = [
   // ---- 投稿済み(2026-12-08 作成分) ----
@@ -99,5 +110,7 @@ if (cmd === "list") {
   const d = done();
   const t = TOPICS.find((x) => !x.done && !d.includes(x.id) && x.f);
   if (!t) { console.log("NONE"); process.exit(0); }
-  console.log(JSON.stringify(Object.assign({ id: t.id }, t.f())));
+  const spec = Object.assign({ id: t.id }, t.f());
+  spec.caption = withSite(spec.caption);
+  console.log(JSON.stringify(spec));
 }
