@@ -56,10 +56,11 @@
     return 0;
   }
   // 配偶者控除(配偶者の所得が要件内とする)[所得税, 住民税]
-  function haigusha(gokei) {
-    if (gokei <= 9000000) return [380000, 330000];
-    if (gokei <= 9500000) return [260000, 220000];
-    if (gokei <= 10000000) return [130000, 110000];
+  // old=true は老人控除対象配偶者(その年12月31日現在70歳以上。国税庁No.1191)
+  function haigusha(gokei, old) {
+    if (gokei <= 9000000) return old ? [480000, 380000] : [380000, 330000];
+    if (gokei <= 9500000) return old ? [320000, 260000] : [260000, 220000];
+    if (gokei <= 10000000) return old ? [160000, 130000] : [130000, 110000];
     return [0, 0];
   }
   function incomeTaxRate(taxable) {
@@ -75,6 +76,7 @@
     const shaho = opt.shaho !== false;
     const year = opt.year || 2026;
     const spouse = !!opt.spouse;
+    const oldSpouse = spouse && !!opt.oldSpouse;
     const deps = Math.max(0, opt.deps || 0);           // 16歳以上の一般扶養
     const specialDeps = Math.max(0, opt.specialDeps || 0); // 19〜22歳の特定扶養
 
@@ -99,7 +101,7 @@
     const gokei = kyuyoShotoku + extra;
 
     // 所得税
-    const [spI, spJ] = spouse ? haigusha(gokei) : [0, 0];
+    const [spI, spJ] = spouse ? haigusha(gokei, oldSpouse) : [0, 0];
     const depI = deps * 380000 + specialDeps * 630000;
     const depJ = deps * 330000 + specialDeps * 450000;
     // ほかの所得控除(医療費控除など)。所得税・住民税の両方から引く
@@ -113,7 +115,7 @@
     // 住民税(標準税率10%、均等割5,000円)
     const kojoJ = shakai + kisoJumin(gokei) + spJ + depJ + kojoX;
     const taxableJ = Math.max(0, floorTo(gokei - kojoJ, 1000));
-    const jintekiDiff = 50000 + (spouse && gokei <= 9000000 ? 50000 : 0) + deps * 50000 + specialDeps * 180000;
+    const jintekiDiff = 50000 + (spouse && gokei <= 9000000 ? (oldSpouse ? 100000 : 50000) : 0) + deps * 50000 + specialDeps * 180000;
     let chosei = 0;
     if (gokei <= 25000000 && taxableJ > 0) {
       if (taxableJ <= 2000000) chosei = Math.min(jintekiDiff, taxableJ) * 0.05;

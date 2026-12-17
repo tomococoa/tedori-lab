@@ -14,6 +14,7 @@ TOOLS={
  "taishokukin":("勤続年数から","退職金の手取り"),
  "fukugyo":("20万円ルールも確認","副業の税金"),
  "iryohi":("確定申告で戻るお金","医療費控除の還付額"),
+ "nenkin":("65歳からの","年金の手取り"),
 }
 RELATED={
  "furusato":["genzei-2026","fukugyo","iryohi",""],
@@ -23,9 +24,10 @@ RELATED={
  "shitsugyo":["taishokukin","nenshu-up","fukugyo"],
  "nisa":["furusato","fukugyo","taishokukin"],
  "nenshu-kabe":["gesshu","fukugyo","genzei-2026","furusato"],
- "taishokukin":["shitsugyo","nisa","nenshu-up"],
+ "taishokukin":["shitsugyo","nisa","nenkin","nenshu-up"],
  "fukugyo":["furusato","iryohi","nenshu-kabe","nenshu-up"],
  "iryohi":["furusato","fukugyo","","gesshu"],
+ "nenkin":["taishokukin","iryohi","nisa",""],
 }
 def related(slug):
     rel=RELATED.get(slug) or [x for x in ["","furusato","fukugyo","nenshu-up"] if x!=slug][:3]
@@ -386,6 +388,59 @@ let h="";[200,300,400,500,600,800,1000].forEach(y=>{const o={income:y*1e4,age:30
   ("医療費が10万円以下でも医療費控除は使える?","総所得金額等が200万円未満の人は、10万円ではなく所得の5%を超えた分から対象になるため、使える場合があります。また市販薬が多い年は、1万2,000円を超えれば使えるセルフメディケーション税制も検討してください。"),
   ("医療費控除とセルフメディケーション税制は両方使える?","併用はできず、どちらか一方を選びます。選んだあとに更正の請求などで変更することもできないため、申告前に両方の金額を比べてください。"),
   ("医療費控除はいつまでに申告すればいい?","会社員などの還付申告は、医療費を支払った年の翌年1月1日から5年間提出できます。2026年分なら2027年1月から申告できます。")])
+
+page("nenkin","年金の手取り計算 2026年分|公的年金等控除と所得税・住民税",
+ "年金の年額と年齢を入れるだけで、公的年金等控除・所得税・住民税と年金の手取り(年額・月額・2か月ごとの振込額)の目安がわかる無料ツール。2026年分(令和8年分)の基礎控除の引き上げ、確定申告不要制度と住民税非課税の目安も判定します。",
+ "年金の手取り計算","公的年金等控除と所得税・住民税から、年金の手取りを計算",
+ "老齢年金(国民年金・厚生年金・企業年金など)は「雑所得」として課税され、年齢と年金額に応じた「公的年金等控除」が差し引かれます。2026年分(令和8年分)の所得税と2027年度の住民税で、年金の手取りを計算します。",
+ '''<section class="card"><label for="nk">公的年金等の収入(年額・額面。2か所以上ある場合は合計)</label><div class="inc"><input id="nk" type="number" inputmode="decimal" value="200"><b>万円</b></div>
+<div class="row"><div><label for="ag">年齢(2026年12月31日時点)</label><select id="ag"><option value="65">65歳以上(昭和37年1月1日以前生まれ)</option><option value="64">65歳未満(昭和37年1月2日以後生まれ)</option></select></div>
+<div><label for="sp">配偶者</label><select id="sp"><option value="0">扶養していない・いない</option><option value="1">扶養している(70歳未満)</option><option value="2">扶養している(70歳以上)</option></select></div></div>
+<label for="sk">年金から天引き・自分で払った社会保険料(年額。介護保険料・国民健康保険料・後期高齢者医療保険料など)</label><div class="inc"><input id="sk" type="number" inputmode="numeric" value="0"><b>円</b></div>
+<label for="ot">年金以外の所得(給与所得・事業所得など。収入ではなく所得)</label><div class="inc"><input id="ot" type="number" inputmode="decimal" value="0"><b>万円</b></div></section>
+<section class="card" aria-live="polite"><div class="big"><small>年金の手取り(年額の目安)</small><strong id="res">-</strong><div class="m">月あたり <b id="rm">-</b>/2か月ごとの振込 <b id="r2">-</b></div></div>
+<div class="grid"><div class="kv"><small>公的年金等控除</small><b id="kj">-</b></div><div class="kv"><small>年金の雑所得</small><b id="zs">-</b></div>
+<div class="kv"><small>所得税(復興特別所得税を含む)</small><b id="it">-</b></div><div class="kv"><small>住民税(年)</small><b id="jm">-</b></div>
+<div class="kv"><small>社会保険料(入力額)</small><b id="sh">-</b></div><div class="kv"><small>手取り率</small><b id="rt">-</b></div></div>
+<h3 style="font-size:15px;margin:14px 0 6px">確定申告と住民税の判定</h3><ul id="jd" style="margin:0;padding-left:1.2em;font-size:14px;line-height:1.7"></ul>
+<p class="note">介護保険料・国民健康保険料・後期高齢者医療保険料は、お住まいの市区町村と所得によって大きく違うため、このツールでは自動計算しません。年金の「振込通知書」や「源泉徴収票」に書かれた天引き額(年額)を入れてください。0円のままだと、社会保険料を引く前の金額になります。</p></section>
+<h2>年金収入別の税金と手取り(65歳以上・単身・社会保険料0円・東京都など1級地)</h2><div style="overflow-x:auto"><table><thead><tr><th>年金(年額)</th><th>雑所得</th><th>所得税</th><th>住民税</th><th>税引き後(年)</th><th>税引き後(月)</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">社会保険料(介護保険料・健康保険料)を引く前の金額です。実際には、ここから市区町村の介護保険料などが差し引かれます。社会保険料が多いほど税金は少し下がります。</p>
+<h2>公的年金等控除の表(2026年分)</h2><div style="overflow-x:auto"><table><thead><tr><th>年齢</th><th>公的年金等の収入</th><th>雑所得の金額</th></tr></thead><tbody>
+<tr><td rowspan="6">65歳未満</td><td>60万円以下</td><td>0円</td></tr><tr><td>60万円超130万円未満</td><td>収入−60万円</td></tr><tr><td>130万円以上410万円未満</td><td>収入×0.75−27万5千円</td></tr>
+<tr><td>410万円以上770万円未満</td><td>収入×0.85−68万5千円</td></tr><tr><td>770万円以上1,000万円未満</td><td>収入×0.95−145万5千円</td></tr><tr><td>1,000万円以上</td><td>収入−195万5千円</td></tr>
+<tr><td rowspan="6">65歳以上</td><td>110万円以下</td><td>0円</td></tr><tr><td>110万円超330万円未満</td><td>収入−110万円</td></tr><tr><td>330万円以上410万円未満</td><td>収入×0.75−27万5千円</td></tr>
+<tr><td>410万円以上770万円未満</td><td>収入×0.85−68万5千円</td></tr><tr><td>770万円以上1,000万円未満</td><td>収入×0.95−145万5千円</td></tr><tr><td>1,000万円以上</td><td>収入−195万5千円</td></tr></tbody></table></div>
+<p class="note">年金以外の所得(公的年金等に係る雑所得以外の合計所得金額)が1,000万円以下の場合の表です。1,000万円を超える方は控除額が10万〜20万円少なくなるため、このツールの対象外です。2026年分の65歳以上は昭和37年1月1日以前に生まれた方です。</p>
+<h2>住民税がかからない年金収入の目安(単身)</h2><div style="overflow-x:auto"><table><thead><tr><th>お住まいの級地</th><th>65歳未満</th><th>65歳以上</th></tr></thead><tbody>
+<tr><td>1級地(東京23区・大阪市など)</td><td>105万円以下</td><td>155万円以下</td></tr><tr><td>2級地</td><td>101.5万円以下</td><td>151.5万円以下</td></tr><tr><td>3級地</td><td>98万円以下</td><td>148万円以下</td></tr></tbody></table></div>
+<p class="note">年金以外の収入がない単身の方の目安です。このツールは1級地の基準で判定しています。お住まいの市区町村の級地は日本年金機構のページや市区町村で確認できます。</p>
+<h2>確定申告は必要?</h2>
+<p>公的年金等の収入が400万円以下で、年金以外の所得が20万円以下なら、所得税の確定申告は不要です(年金の全部が源泉徴収の対象である場合)。ただし医療費控除などで税金を取り戻したい場合は、確定申告(還付申告)ができます(<a href="../iryohi/">医療費控除の還付額計算</a>)。また、確定申告が不要でも、年金の源泉徴収票に載っていない社会保険料や生命保険料などの控除を受けるには、住民税の申告が必要な場合があります。</p>
+<p>2026年分は基礎控除が引き上げられたため、年金から差し引かれた所得税が多すぎた分は、原則として年金の支払者(日本年金機構など)から還付されます。新たに扶養控除の対象になった家族がいる場合などは、確定申告が必要です。</p>
+<h2>計算の根拠</h2>
+<p class="note">・公的年金等に係る雑所得の速算表と、2026年分の年齢区分(65歳以上は昭和37年1月1日以前生まれ)は、国税庁「暮らしの税情報(令和8年度版)年金収入の所得計算」とタックスアンサーNo.1600「公的年金等の課税関係」(令和8年4月1日現在法令等)によります。住民税も同じ表で所得を計算します。<br>
+・所得税の基礎控除(合計所得489万円以下は104万円=62万円+特例42万円、489万円超655万円以下は67万円)は、財務省「令和8年度税制改正の大綱の概要」によります。住民税の基礎控除は43万円です。<br>
+・配偶者控除(本人の合計所得900万円以下で一般38万円・70歳以上の老人控除対象配偶者48万円、配偶者の合計所得62万円以下)は国税庁タックスアンサーNo.1191「配偶者控除」によります。配偶者が65歳以上で年金収入だけなら、172万円以下が目安です。<br>
+・確定申告不要制度(公的年金等の収入400万円以下かつ年金以外の所得20万円以下)と、2026年分の還付の扱いは、国税庁「年金受給者の確定申告不要制度について」(令和8年12月)によります。<br>
+・住民税が非課税になる年金収入の目安は、日本年金機構「住民税の非課税限度額基準について」(2026年9月3日更新)によります。<br>
+・住民税は標準税率10%・均等割5,000円で計算しています(森林環境税1,000円は含みません)。寡婦・ひとり親・障害者控除、生命保険料控除などは含みません。</p>''',
+ '''function zk(v,o){if(o){if(v<=11e5)return 0;if(v<33e5)return v-11e5}else{if(v<=6e5)return 0;if(v<13e5)return v-6e5}
+ if(v<41e5)return Math.floor(v*.75-275e3);if(v<77e5)return Math.floor(v*.85-685e3);if(v<1e7)return Math.floor(v*.95-1455e3);return v-1955e3}
+function nk(v,o,sk,ot,sp){const z=zk(v,o),r=TedoriCalc.calc({income:0,shaho:false,extra:z+ot,kojo:sk,spouse:sp>0,oldSpouse:sp==2,pref:"東京都"});return {z,r,net:v-sk-r.incomeTax-r.jumin}}
+function run(){const v=(+$("nk").value||0)*1e4,o=$("ag").value=="65",sk=Math.max(0,+$("sk").value||0),ot0=Math.max(0,(+$("ot").value||0)*1e4),ot=Math.min(ot0,1e7),sp=+$("sp").value,x=nk(v,o,sk,ot,sp);
+ $("res").textContent=yen(x.net);$("rm").textContent=yen(x.net/12);$("r2").textContent=yen(x.net/6);$("kj").textContent=yen(v-x.z);$("zs").textContent=yen(x.z);
+ $("it").textContent=yen(x.r.incomeTax);$("jm").textContent=yen(x.r.jumin);$("sh").textContent=yen(sk);$("rt").textContent=v?(x.net/v*100).toFixed(1)+"%":"-";
+ const j=[];j.push(v<=4e6&&ot<=2e5?"所得税の確定申告は原則不要です(年金400万円以下・年金以外の所得20万円以下)。医療費控除などで還付を受けたい場合は申告できます。":"所得税の確定申告が必要です("+(v>4e6?"公的年金等の収入が400万円超":"年金以外の所得が20万円超")+")。");
+ j.push(x.r.jumin>0?"住民税がかかります(年"+yen(x.r.jumin)+"。65歳以上は原則として年金から天引き)。":"住民税はかからない見込みです(1級地の基準。お住まいの地域によって異なります)。");
+ j.push(x.r.incomeTax>0?"所得税がかかります(年"+yen(x.r.incomeTax)+")。":"所得税はかかりません。");
+ if(ot0>1e7)j.push("年金以外の所得が1,000万円を超える場合は公的年金等控除が少なくなるため、このツールの結果より税金が多くなります。");
+ if(sp>0)j.push("配偶者控除は、配偶者の合計所得金額が62万円以下(65歳以上で年金収入だけなら172万円以下)の場合です。");
+ $("jd").innerHTML=j.map(t=>"<li>"+t+"</li>").join("");}
+let h="";[100,150,155,180,200,250,300,350,400,500].forEach(m=>{const x=nk(m*1e4,true,0,0,0);h+=`<tr><td>${m}万円</td><td>${yen(x.z)}</td><td>${yen(x.r.incomeTax)}</td><td>${yen(x.r.jumin)}</td><td>${man(x.net)}</td><td>${yen(x.net/12)}</td></tr>`});$("tbl").innerHTML=h;''',
+ [("年金にも税金はかかる?","かかります。老齢年金は雑所得として所得税・住民税の対象です。ただし公的年金等控除と基礎控除があるため、65歳以上で年金だけの単身の方なら、2026年分は年金収入が約214万円以下なら所得税はかかりません(社会保険料控除がない場合)。障害年金・遺族年金は非課税です。"),
+  ("年金の振込額が年額÷6と違うのはなぜ?","年金は2か月分ずつ偶数月に振り込まれ、そこから所得税・住民税・介護保険料・健康保険料が天引きされます。住民税の天引き額は10月・12月・2月と、4月・6月・8月で変わることがあるため、振込額は毎回同じとは限りません。"),
+  ("確定申告をしなくていいのに、還付申告をしたほうがいい場合は?","医療費が多かった年(医療費控除)や、源泉徴収票に載っていない社会保険料・生命保険料を払っている場合などは、確定申告をすると所得税が戻ることがあります。")])
 
 # 手書きページ(nenshu-up)の「あわせて読みたい」も同じ定義から差し替える
 _p="../nenshu-up/index.html";_h=open(_p,encoding="utf-8").read()
