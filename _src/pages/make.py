@@ -15,9 +15,10 @@ TOOLS={
  "fukugyo":("20万円ルールも確認","副業の税金"),
  "iryohi":("確定申告で戻るお金","医療費控除の還付額"),
  "nenkin":("65歳からの","年金の手取り"),
+ "jutaku-loan":("2026年入居の","住宅ローン控除の控除額"),
 }
 RELATED={
- "furusato":["genzei-2026","fukugyo","iryohi",""],
+ "furusato":["genzei-2026","jutaku-loan","iryohi",""],
  "genzei-2026":["furusato","nenshu-kabe","gesshu",""],
  "nenshu-up":["gesshu","furusato","fukugyo","shitsugyo"],
  "gesshu":["","nenshu-up","nenshu-kabe","genzei-2026"],
@@ -28,6 +29,7 @@ RELATED={
  "fukugyo":["furusato","iryohi","nenshu-kabe","nenshu-up"],
  "iryohi":["furusato","fukugyo","","gesshu"],
  "nenkin":["taishokukin","iryohi","nisa",""],
+ "jutaku-loan":["furusato","iryohi","","gesshu"],
 }
 def related(slug):
     rel=RELATED.get(slug) or [x for x in ["","furusato","fukugyo","nenshu-up"] if x!=slug][:3]
@@ -441,6 +443,62 @@ let h="";[100,150,155,180,200,250,300,350,400,500].forEach(m=>{const x=nk(m*1e4,
  [("年金にも税金はかかる?","かかります。老齢年金は雑所得として所得税・住民税の対象です。ただし公的年金等控除と基礎控除があるため、65歳以上で年金だけの単身の方なら、2026年分は年金収入が約214万円以下なら所得税はかかりません(社会保険料控除がない場合)。障害年金・遺族年金は非課税です。"),
   ("年金の振込額が年額÷6と違うのはなぜ?","年金は2か月分ずつ偶数月に振り込まれ、そこから所得税・住民税・介護保険料・健康保険料が天引きされます。住民税の天引き額は10月・12月・2月と、4月・6月・8月で変わることがあるため、振込額は毎回同じとは限りません。"),
   ("確定申告をしなくていいのに、還付申告をしたほうがいい場合は?","医療費が多かった年(医療費控除)や、源泉徴収票に載っていない社会保険料・生命保険料を払っている場合などは、確定申告をすると所得税が戻ることがあります。")])
+
+page("jutaku-loan","住宅ローン控除はいくら戻る?2026年入居の控除額計算|省エネ基準別",
+ "2026年(令和8年)に入居した住宅の住宅ローン控除(住宅借入金等特別控除)の控除額を、年収・借入額・住宅の省エネ性能(認定住宅・ZEH水準・省エネ基準適合)から計算する無料ツール。所得税から引ききれない分の住民税の控除、13年間の控除額の推移もわかります。",
+ "住宅ローン控除の控除額計算","2026年入居・新築/中古・省エネ基準別",
+ "2026年(令和8年)に入居した場合の住宅ローン控除を、国税庁の令和8年4月1日現在の表で計算します。控除額は「年末のローン残高×0.7%」ですが、住宅の省エネ性能ごとの上限があり、所得税から引ききれない分は翌年度の住民税から一部が引かれます。",
+ '''<section class="card"><label for="inc">額面の年収(給与)</label><div class="inc"><input id="inc" type="number" inputmode="numeric" value="600"><b>万円</b></div>'''+common_in+'''
+<label class="chk"><input id="sp" type="checkbox"> 配偶者を扶養している(配偶者控除)</label>
+<div class="row"><div><label for="kd">住宅の取得方法</label><select id="kd"><option value="new">新築(注文住宅・新築の分譲)</option><option value="kaitori">買取再販(業者がリフォームした中古)</option><option value="old">中古(既存住宅)</option></select></div>
+<div><label for="ty">住宅の省エネ性能</label><select id="ty"><option value="nintei">認定長期優良住宅・認定低炭素住宅</option><option value="zeh" selected>ZEH水準省エネ住宅</option><option value="shoene">省エネ基準適合住宅</option><option value="other">その他の住宅(省エネ基準を満たさない)</option></select></div></div>
+<label class="chk"><input id="tk" type="checkbox"> 19歳未満の子を扶養している、または本人か配偶者が40歳未満(子育て・若者夫婦世帯)</label>
+<div class="row"><div><label for="ln">借入額</label><div class="inc"><input id="ln" type="number" inputmode="numeric" value="4000"><b>万円</b></div></div>
+<div><label for="rt">金利(年)</label><div class="inc"><input id="rt" type="number" inputmode="decimal" step="0.05" value="0.8"><b>%</b></div></div></div>
+<div class="row"><div><label for="yr">返済期間</label><div class="inc"><input id="yr" type="number" inputmode="numeric" value="35"><b>年</b></div></div>
+<div><label for="sm">床面積</label><select id="sm"><option value="0">50㎡以上</option><option value="1">40㎡以上50㎡未満</option></select></div></div></section>
+<section class="card" aria-live="polite"><div class="big"><small>1年目(2026年分)に戻る税金の目安</small><strong id="res">-</strong><div class="m">控除期間 <b id="pd">-</b>/期間全体の合計 <b id="tot">-</b></div></div>
+<div class="grid"><div class="kv"><small>年末残高(1年目)</small><b id="bl">-</b></div><div class="kv"><small>控除額(残高×0.7%と上限の小さいほう)</small><b id="cr">-</b></div>
+<div class="kv"><small>所得税から(復興特別所得税を含む)</small><b id="it">-</b></div><div class="kv"><small>住民税から(2027年度)</small><b id="jm">-</b></div>
+<div class="kv"><small>年間の控除上限</small><b id="cp">-</b></div><div class="kv"><small>使いきれない控除</small><b id="ls">-</b></div></div>
+<p class="note" id="msg"></p></section>
+<h2>年ごとの控除額の推移</h2><div style="overflow-x:auto"><table><thead><tr><th>年分</th><th>年末残高</th><th>残高×0.7%</th><th>戻る税金(所得税+住民税)</th></tr></thead><tbody id="sch"></tbody></table></div>
+<p class="note">1月に入居し、元利均等返済で毎月返済した場合の年末残高です。2年目以降も同じ年収・家族構成が続くと仮定しています。ボーナス払いや繰上返済をすると残高が変わります。</p>
+<h2>2026年入居の住宅ローン控除の表</h2><div style="overflow-x:auto"><table><thead><tr><th>取得方法</th><th>住宅の区分</th><th>控除期間</th><th>年間の控除上限(子育て・若者夫婦世帯)</th></tr></thead><tbody>
+<tr><td rowspan="4">新築</td><td>認定長期優良・認定低炭素</td><td>13年</td><td>31.5万円(35万円)</td></tr><tr><td>ZEH水準省エネ</td><td>13年</td><td>24.5万円(31.5万円)</td></tr><tr><td>省エネ基準適合</td><td>13年</td><td>14万円(21万円)</td></tr><tr><td>その他</td><td>原則対象外</td><td>0円(※)</td></tr>
+<tr><td rowspan="4">買取再販</td><td>認定長期優良・認定低炭素</td><td>13年</td><td>31.5万円(35万円)</td></tr><tr><td>ZEH水準省エネ</td><td>13年</td><td>24.5万円(31.5万円)</td></tr><tr><td>省エネ基準適合</td><td>13年</td><td>14万円(21万円)</td></tr><tr><td>その他</td><td>10年</td><td>14万円</td></tr>
+<tr><td rowspan="4">中古(既存)</td><td>認定長期優良・認定低炭素</td><td>13年</td><td>24.5万円(31.5万円)</td></tr><tr><td>ZEH水準省エネ</td><td>13年</td><td>24.5万円(31.5万円)</td></tr><tr><td>省エネ基準適合</td><td>13年</td><td>14万円(21万円)</td></tr><tr><td>その他</td><td>10年</td><td>14万円</td></tr></tbody></table></div>
+<p class="note">控除率はすべて年末残高の0.7%です。年間の控除上限を0.7%で割った金額が、対象になる借入残高の上限です(例: 24.5万円÷0.7%=3,500万円)。( )内は「子育て・若者夫婦世帯」(19歳未満の扶養親族がいる人、または本人か配偶者が40歳未満の夫婦)の上限です。※新築の「その他の住宅」は、令和5年12月31日までに建築確認を受けたもの(または令和6年6月30日までに建築されたもの)に限り、10年・14万円で対象になります。新築の省エネ基準適合住宅は、令和10年から12年に入居すると対象外になります。</p>
+<h2>所得税から引ききれない分は住民税から</h2>
+<p>住宅ローン控除は、まず所得税(復興特別所得税を計算する前の所得税)から引きます。所得税より控除額が多いときは、引ききれなかった分を翌年度の住民税から引けます。ただし住民税から引ける額は「所得税の課税総所得金額等の5%」で、最高9万7,500円です。年収が低めで借入額が大きいと、このツールの「使いきれない控除」が出て、上限まで戻らないことがあります。</p>
+<p>住宅ローン控除で所得税・住民税が減ると、<a href="../furusato/">ふるさと納税の控除上限</a>も下がることがあります。ふるさと納税をしている方は、少し余裕を持って寄付額を決めてください。</p>
+<h2>計算の根拠</h2>
+<p class="note">・控除期間・控除率・年間の控除上限・所得要件(合計所得金額2,000万円以下、床面積40㎡以上50㎡未満は1,000万円以下)・床面積要件・特例対象個人の範囲は、国税庁タックスアンサーNo.1211-1(住宅の新築等)、No.1211-2(買取再販住宅)、No.1211-3(既存住宅)(いずれも令和8年4月1日現在法令等)によります。令和8年1月1日以降に床面積40㎡以上50㎡未満の住宅に入居した場合は、子育て・若者夫婦世帯の上乗せは使えません。<br>
+・住民税からの控除(所得税の課税総所得金額等の5%、最高97,500円)は、杉並区「住宅借入金等特別税額控除(住宅ローン控除)について」など市区町村の案内によります。<br>
+・所得税・住民税・社会保険料は、このサイトのトップページと同じ計算(令和8年分の所得税、令和9年度の住民税、協会けんぽの2026年度料率)です。<br>
+・実際の控除額は、借入残高と住宅の取得対価(補助金などを引いた額)の少ないほうに0.7%をかけます。1年目は確定申告が必要で、会社員は2年目から年末調整で控除できます。省エネ性能は、証明書(住宅性能評価書・認定通知書など)で確認してください。</p>''',
+ '''const CAP={new:{nintei:[13,315e3,350e3],zeh:[13,245e3,315e3],shoene:[13,140e3,210e3],other:[0,0,0]},
+kaitori:{nintei:[13,315e3,350e3],zeh:[13,245e3,315e3],shoene:[13,140e3,210e3],other:[10,140e3,140e3]},
+old:{nintei:[13,245e3,315e3],zeh:[13,245e3,315e3],shoene:[13,140e3,210e3],other:[10,140e3,140e3]}};
+function bal(L,r,n,k){const i=r/1200,m=n*12,t=Math.min(12*k,m);if(t>=m)return 0;if(!i)return L*(1-t/m);const p=L*i/(1-Math.pow(1+i,-m));return Math.max(0,L*Math.pow(1+i,t)-p*(Math.pow(1+i,t)-1)/i)}
+function gain(r,c){const b=r.baseTax,useI=Math.min(c,b),it=r.incomeTax-Math.floor(Math.max(0,b-useI)*1.021/100)*100,jl=Math.min(Math.floor(r.taxableI*0.05),97500),j=Math.min(c-useI,jl,r.shotokuwari);return {it,j,lost:c-useI-j}}
+function run(){const r=TedoriCalc.calc({income:(+$("inc").value||0)*1e4,age:+$("age").value,pref:sel.value,spouse:$("sp").checked}),
+ kd=$("kd").value,ty=$("ty").value,sm=$("sm").value=="1",tk=$("tk").checked&&!sm,L=(+$("ln").value||0)*1e4,rt=+$("rt").value||0,n=Math.max(1,+$("yr").value||1);
+ const [per,c0,c1]=CAP[kd][ty],cap=tk?c1:c0,ok=r.gokei<=(sm?1e7:2e7);const msg=[];
+ if(!per)msg.push("2026年に入居した新築の「その他の住宅」(省エネ基準を満たさない住宅)は、原則として住宅ローン控除の対象外です(令和5年12月31日までに建築確認を受けたものなどを除く)。");
+ if(!ok)msg.push("合計所得金額が"+(sm?"1,000":"2,000")+"万円を超える年は、住宅ローン控除を受けられません。");
+ if(sm&&$("tk").checked)msg.push("2026年以降に入居した床面積40㎡以上50㎡未満の住宅は、子育て・若者夫婦世帯の上乗せの対象外です。");
+ let tot=0,h="",y1=null;for(let k=1;k<=per;k++){const b=bal(L,rt,n,k),c=ok?Math.min(Math.floor(b*0.007),cap):0,g=gain(r,c);tot+=g.it+g.j;if(k===1)y1={b,c,g};
+  h+=`<tr><td>${2025+k}年分</td><td>${man(b)}</td><td>${yen(b*0.007)}</td><td>${yen(g.it+g.j)}</td></tr>`}
+ if(!y1){const b=bal(L,rt,n,1);y1={b,c:0,g:{it:0,j:0,lost:0}}}
+ $("res").textContent=yen(y1.g.it+y1.g.j);$("pd").textContent=per?per+"年":"対象外";$("tot").textContent=man(tot);
+ $("bl").textContent=man(y1.b);$("cr").textContent=yen(y1.c);$("it").textContent=yen(y1.g.it);$("jm").textContent=yen(y1.g.j);$("cp").textContent=yen(cap);$("ls").textContent=yen(y1.g.lost);
+ if(y1.g.lost>0)msg.push("所得税と住民税(上限"+yen(Math.min(Math.floor(r.taxableI*0.05),97500))+")から引ききれない控除が"+yen(y1.g.lost)+"あります。この分は戻りません。");
+ $("msg").textContent=msg.join("");$("sch").innerHTML=h||'<tr><td colspan="4">控除の対象外です</td></tr>';}''',
+ [("住宅ローン控除で戻るのは「残高×0.7%」そのまま?","上限の範囲なら、残高×0.7%の金額が所得税(足りなければ住民税)から引かれます。ただし所得税と住民税の上限(課税総所得金額等の5%、最高9万7,500円)の合計より控除額が多いと、引ききれない分は戻りません。年収が低めで借入が大きい方は、このツールで「使いきれない控除」を確認してください。"),
+  ("1年目はどうやって手続きする?","入居した年の分は、翌年に確定申告をします。2026年入居なら2027年2月16日〜3月15日が目安です(還付申告は1月から提出できます)。会社員は2年目以降、年末調整で控除できます。"),
+  ("中古住宅でも13年間控除を受けられる?","2026年以降に入居した中古(既存)住宅でも、認定長期優良住宅・認定低炭素住宅・ZEH水準省エネ住宅・省エネ基準適合住宅なら控除期間は13年です(国税庁No.1211-3、令和8年4月1日現在)。省エネ基準を満たさない「その他の住宅」は10年です。"),
+  ("住宅ローン控除とふるさと納税は併用できる?","併用できます。ただし住宅ローン控除で所得税が減ると、ふるさと納税の控除上限が下がる場合があります。特に住民税から住宅ローン控除を引く方は、上限より少なめに寄付するのが安全です。")])
 
 # 手書きページ(nenshu-up)の「あわせて読みたい」も同じ定義から差し替える
 _p="../nenshu-up/index.html";_h=open(_p,encoding="utf-8").read()

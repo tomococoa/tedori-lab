@@ -136,7 +136,7 @@
       ? floorTo(shotokuwari * 0.2 / (0.9 - rate * 1.021) + 2000, 1000)
       : 0;
 
-    return { income, health, pension, koyo, shakai, kyuyoShotoku, taxableI, incomeTax, taxableJ,
+    return { income, health, pension, koyo, shakai, kyuyoShotoku, gokei, taxableI, baseTax, incomeTax, taxableJ,
              shotokuwari, kintowari, jumin, tedori, monthly: Math.round(tedori / 12), marginal: rate, furusato };
   }
 
