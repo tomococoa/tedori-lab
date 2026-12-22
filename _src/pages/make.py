@@ -351,6 +351,12 @@ page("fukugyo","副業の税金はいくら?20万・50万・60万・100万円の
 <tr><td>20万円超</td><td>必要</td><td>確定申告をすれば不要(確定申告の内容が市区町村に送られます)</td></tr>
 </tbody></table></div>
 <p class="note">給与を1か所から受け、年末調整を受けている会社員の場合です。2か所以上から給与を受けている(副業もアルバイトなどの給与)場合は、年末調整をされなかった給与の収入金額と給与以外の所得の合計で20万円を判定します。給与の収入金額が2,000万円を超える方は、副業の有無にかかわらず確定申告が必要です。</p>
+<h2>副業の売上と経費を記録するなら</h2><section class="card"><p style="margin:0 0 8px;font-size:14px;line-height:1.7">上の計算に入れる「収入」と「経費」は、1年分の記録がないと出せません。当サイトの運営者が、仕事の種類ごとに令和8年分の記録用Excel(各980円・買い切り・マクロ不使用)を作っています。税額の目安と、申告書に書く数字まで1つのファイルで出ます。</p>
+<div class="grid"><a class="kv" href="https://gyomu-tmpl-lab.booth.pm/items/9336573" rel="noopener" style="text-decoration:none;color:inherit"><small>ガソリン代・スマホ代の按分つき</small><b>料理の配達員</b></a>
+<a class="kv" href="https://gyomu-tmpl-lab.booth.pm/items/9366016" rel="noopener" style="text-decoration:none;color:inherit"><small>在庫と販売手数料の計算つき</small><b>ハンドメイド作家</b></a>
+<a class="kv" href="https://gyomu-tmpl-lab.booth.pm/items/9355628" rel="noopener" style="text-decoration:none;color:inherit"><small>原稿料の源泉徴収に対応</small><b>ライター・デザイナー</b></a>
+<a class="kv" href="https://gyomu-tmpl-lab.booth.pm/items/9317555" rel="noopener" style="text-decoration:none;color:inherit"><small>引かれた源泉徴収の還付の目安</small><b>業務委託スタッフ</b></a></div>
+<p class="note">販売と決済はBOOTH(pixiv)で行います。<a href="https://gyomu-tmpl-lab.booth.pm/" rel="noopener">ほかの職種のノートを見る</a>。無料で十分な方は、国税庁の「確定申告書等作成コーナー」だけでも申告できます。</p></section>
 <h2>計算の根拠</h2>
 <p class="note">・確定申告が必要な人の基準(給与を1か所から受けていて、給与所得・退職所得以外の所得金額の合計額が20万円を超える人など)は、国税庁タックスアンサーNo.1900「給与所得者で確定申告が必要な人」によります。<br>
 ・20万円以下で確定申告をしない場合も住民税の申告が必要なことは、横浜市「給与以外に副収入がある場合の住民税の申告は」・名古屋市「市民税・県民税の申告に関するQ&A」(住民税には所得税のような申告の省略範囲はない)によります。<br>
