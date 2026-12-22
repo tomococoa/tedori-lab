@@ -1,5 +1,5 @@
 // 動画ごとの数字の記録と比べ方。記録は stats.json(1日1回、手順書の「数字の記録」で足す)。
-// 使い方: node _src/tiktok/stats.js add <YYYY-MM-DD> '<手順書のスニペットの出力(JSON)>'
+// 使い方: node _src/tiktok/stats.js add <YYYY-MM-DD> '[["投稿日",再生,いいね,コメント,シェア,保存],…]'   (シェアと保存は省ける)
 //         node _src/tiktok/stats.js report   → 投稿から3日以上たった動画を、型ごと・動画ごとに比べる
 const fs = require("fs"), path = require("path");
 const P = path.join(__dirname, "stats.json"), load = (f) => JSON.parse(fs.readFileSync(path.join(__dirname, f), "utf8"));
@@ -8,12 +8,12 @@ const med = (a) => (a.length ? a.sort((x, y) => x - y)[Math.floor(a.length / 2)]
 if (cmd === "add") {
   if (!/^\d{4}-\d\d-\d\d$/.test(day || "")) throw new Error("日付は YYYY-MM-DD");
   const rows = JSON.parse(json); if (!Array.isArray(rows) || !rows.length) throw new Error("動画の行がありません");
-  const o = {}; for (const r of rows) { const [d, v, l, c, s, k] = r; if (!/^\d{4}-\d\d-\d\d$/.test(d) || [v, l, c, s, k].some((n) => !Number.isInteger(n) || n < 0)) throw new Error("読めない行: " + JSON.stringify(r)); o[d] = [v, l, c, s, k]; }
+  const o = {}; for (const r of rows) { const [d, v, l, c, s = null, k = null] = r; if (!/^\d{4}-\d\d-\d\d$/.test(d) || [v, l, c, s, k].some((n, i) => !(i > 2 && n === null) && (!Number.isInteger(n) || n < 0))) throw new Error("読めない行: " + JSON.stringify(r)); o[d] = [v, l, c, s, k]; }
   st.days[day] = o; const ks = Object.keys(st.days).sort();
   fs.writeFileSync(P, "{\n \"about\": " + JSON.stringify(st.about) + ",\n \"studio\": " + JSON.stringify(st.studio) + ",\n \"days\": {\n" + ks.map((k) => "  \"" + k + "\": " + JSON.stringify(st.days[k])).join(",\n") + "\n }\n}\n");
   const t = Object.values(o).reduce((a, r) => a.map((n, i) => n + r[i]), [0, 0, 0, 0, 0]);
-  const miss = posted.filter((p) => p.date < day && !o[p.date]).map((p) => p.date);
-  console.log("動画 " + rows.length + "本 再生 " + t[0] + " いいね " + t[1] + " コメント " + t[2] + " シェア " + t[3] + " 保存 " + t[4] + (miss.length ? "\n【要確認】公開されていない日: " + miss.join(", ") : ""));
+  const first = Object.keys(o).sort()[0], miss = posted.filter((p) => p.date < day && p.date >= first && !o[p.date]).map((p) => p.date);
+  console.log("動画 " + rows.length + "本 再生 " + t[0] + " いいね " + t[1] + " コメント " + t[2] + (miss.length ? "\n【要確認】公開されていない日: " + miss.join(", ") : ""));
 } else {
   const { TOPICS, spec } = require("./topics.js"), ks = Object.keys(st.days).sort(), now = ks[ks.length - 1];
   // 旧型は 2026-12-26 までの予約分(差し替えた回は posted.json の v:2 で見分ける)
@@ -23,6 +23,6 @@ if (cmd === "add") {
     return { id: p.id, d: p.date, f: fmt(p), at, r: at && st.days[at][p.date] };
   });
   const ok = rows.filter((r) => r.r); console.log("最新の記録 " + now + " / 投稿3日後以降の最初の記録で比べる");
-  for (const f of [...new Set(ok.map((r) => r.f))]) { const g = ok.filter((r) => r.f === f), v = g.reduce((a, r) => a + r.r[0], 0), e = g.reduce((a, r) => a + r.r[1] + r.r[2] + r.r[3] + r.r[4], 0); console.log(f + ": " + g.length + "本 再生の中央値 " + med(g.map((r) => r.r[0])) + " 反応率 " + (v ? (e / v * 100).toFixed(2) : 0) + "%"); }
-  for (const r of ok.sort((a, b) => b.r[0] - a.r[0])) console.log("  " + r.r[0] + "回 " + r.d + " " + r.id + " [" + r.f + "] いいね" + r.r[1] + " コメント" + r.r[2] + " シェア" + r.r[3] + " 保存" + r.r[4]);
+  for (const f of [...new Set(ok.map((r) => r.f))]) { const g = ok.filter((r) => r.f === f), v = g.reduce((a, r) => a + r.r[0], 0), e = g.reduce((a, r) => a + r.r[1] + r.r[2], 0); console.log(f + ": " + g.length + "本 再生の中央値 " + med(g.map((r) => r.r[0])) + " 反応率 " + (v ? (e / v * 100).toFixed(2) : 0) + "%"); }
+  for (const r of ok.sort((a, b) => b.r[0] - a.r[0])) console.log("  " + r.r[0] + "回 " + r.d + " " + r.id + " [" + r.f + "] いいね" + r.r[1] + " コメント" + r.r[2]);
 }
