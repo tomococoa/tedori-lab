@@ -21,7 +21,7 @@ jobs:
         with: {fetch-depth: 0}
       - run: python3 .github/indexnow.py
         env:
-          SITE_BASE: https://tomococoa.github.io/tedori-lab
+          SITE_BASE: https://tedorilabo.com
           SITE_DIR: .
           INDEXNOW_KEY: 29436e6594422f2b26c0e884b4bcbf68
           MODE: ${{ github.event_name == 'workflow_dispatch' && 'all' || 'changed' }}

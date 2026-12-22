@@ -41,16 +41,16 @@ def related(slug):
     return f'<!--RELATED--><h2>あわせて読みたい</h2>\n<div class="grid">{items}</div><!--/RELATED-->'
 def page(slug,title,desc,h1,sub,lead,body,script,faq):
     faqh="".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in faq)
-    url=f"https://tomococoa.github.io/tedori-lab/{slug}/"
+    url=f"https://tedorilabo.com/{slug}/"
     strip=lambda t:re.sub(r"<[^>]+>","",t)
-    ld=[{"@context":"https://schema.org","@type":"WebApplication","name":f"{title}|手取りラボ","url":url,"description":desc,"applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@type":"WebSite","name":"手取りラボ","url":"https://tomococoa.github.io/tedori-lab/"}}]
+    ld=[{"@context":"https://schema.org","@type":"WebApplication","name":f"{title}|手取りラボ","url":url,"description":desc,"applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@type":"WebSite","name":"手取りラボ","url":"https://tedorilabo.com/"}}]
     if faq: ld.append({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":strip(q),"acceptedAnswer":{"@type":"Answer","text":strip(a)}} for q,a in faq]})
     ldh="".join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>' for x in ld)
     ogh=f'<meta property="og:title" content="{title}|手取りラボ"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="手取りラボ"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary">'
     html=f'''<!DOCTYPE html>
 <html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}|手取りラボ</title><meta name="description" content="{desc}">
-<link rel="canonical" href="https://tomococoa.github.io/tedori-lab/{slug}/">{ogh}{ldh}<style>{style}</style></head><body>
+<link rel="canonical" href="https://tedorilabo.com/{slug}/">{ogh}{ldh}<style>{style}</style></head><body>
 <header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
 <div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
 <main class="wrap"><h1>{h1}<br><small style="font-size:15px;color:var(--sub)">{sub}</small></h1><p class="lead">{lead}</p>
@@ -59,7 +59,7 @@ def page(slug,title,desc,h1,sub,lead,body,script,faq):
 <details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
 {related(slug)}
 <p><a href="../">← 手取り計算(トップ)へ</a></p>
-<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>姉妹サイト:<a href="https://tomococoa.github.io/sumahodai-lab/">スマホ代ラボ(スマホ料金の比較・診断)</a> / <a href="https://tomococoa.github.io/gimuka-lab/">義務化対応ラボ(カスハラ対策義務化の書類作成)</a></p><p>© 2026 手取りラボ</p></footer>
+<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>姉妹サイト:<a href="https://sumahodailab.com/">スマホ代ラボ(スマホ料金の比較・診断)</a> / <a href="https://gimukalab.com/">義務化対応ラボ(カスハラ対策義務化の書類作成)</a></p><p>© 2026 手取りラボ</p></footer>
 </main><script src="../calc.js"></script><script>
 (function(){{const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\\.0$/,"")+"万円";
 const sel=$("pref");if(sel)Object.keys(TedoriCalc.KENPO).forEach(p=>{{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)}});

@@ -13,7 +13,7 @@ const TAGS = "#手取り #お金の話 #年収 #給料";
 // 説明文に必ず入れるサイト案内。「手取りラボ」で検索ではGoogleに出てこない(2026-12-16確認)ので、URLを文字でそのまま書く。
 // TikTokの説明文のURLはタップできない(文字として表示されるだけ)。プロフィールのウェブサイト欄が使えるようになったら
 // 「プロフィールのリンクから」も足してよい。
-const SITE_LINE = "▶自分の条件で無料計算「手取りラボ」 tomococoa.github.io/tedori-lab";
+const SITE_LINE = "▶自分の条件で無料計算「手取りラボ」 tedorilabo.com";
 // caption の本文から古い「〜「手取りラボ」で検索」を外し、本文とハッシュタグの間に SITE_LINE を入れる。
 function withSite(caption) {
   const i = caption.indexOf(" #");
