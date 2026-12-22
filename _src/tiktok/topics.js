@@ -108,18 +108,18 @@ const TOPICS = [
       r: [400, 500, 600, 800].map((m) => ["年収" + m + "万", (C({ income: m * 1e4 }).furusato / 10000).toFixed(1) + "→" + (C({ income: m * 1e4, spouse: true }).furusato / 10000).toFixed(1) + "万"]),
       n: ["※左が独身、右が配偶者控除ありの目安(東京都・30歳・会社員)", "※住宅ローン控除などがあると変わります"],
       caption: "ふるさと納税の上限は家族構成で変わります。自分の条件で計算するなら「手取りラボ」で検索 #ふるさと納税 #手取り #お金の話 #節税" }) },
-  { id: "17_monthly_shakai", f: () => ({
+  { id: "17_monthly_shakai", done: true, f: () => ({
       t: ["月給別", "毎月の社会保険料"], s: "給与明細のここが大きい",
       r: [20, 25, 30, 35, 40, 50].map((m) => ["月給" + m + "万", (C({ income: m * 12e4 }).shakai / 12 / 10000).toFixed(1) + "万円"]),
       n: NOTE,
       caption: "給与明細で一番大きい天引きは社会保険料。月給別の目安です。計算は「手取りラボ」で検索 #社会保険料 #給与明細 #手取り #お金の話" }) },
-  { id: "18_age45", f: () => ({
+  { id: "18_age45", done: true, f: () => ({
       t: ["45歳会社員の", "年収別手取り"], s: "介護保険料こみ",
       r: [400, 500, 600, 700, 800, 1000].map((m) => ["年収" + m + "万", man(C({ income: m * 1e4, age: 45 }).tedori)]),
       n: ["※独身・東京都・45歳・会社員・賞与なしの概算", "※2026年(令和8年分)の税制で計算した目安です"],
       caption: "40代会社員の年収別の手取りです。自分の条件で計算するなら「手取りラボ」で検索 #40代 #手取り #年収 #お金の話" }) },
   // ---- 2026-12-21 追加(インサイト: 配偶者控除の回が最多再生、検索流入は「ふるさと納税 年収 手取り」系。ふるさと納税の上限差分は税率の境目で増え方が前後するので見送り) ----
-  { id: "19_spouse_monthly", f: () => ({
+  { id: "19_spouse_monthly", done: true, f: () => ({
       t: ["配偶者控除で", "毎月の手取りは?"], s: "控除なし→ありの月額の差",
       r: [500, 600, 700, 800, 1000].map((m) => ["年収" + m + "万", "+" + Math.round((C({ income: m * 1e4, spouse: true }).tedori - C({ income: m * 1e4 }).tedori) / 12).toLocaleString("ja-JP") + "円/月"]),
       n: ["※東京都・30歳・会社員・賞与なし・子なしの概算", "※配偶者の収入が控除の範囲内の場合の目安です"],
@@ -186,6 +186,8 @@ if (require.main === module) {
   const cmd = process.argv[2] || "next", d = done(), used = (t) => t.done || d.includes(t.id);
   if (cmd === "list") {
     for (const t of TOPICS) console.log((used(t) ? "[済] " : "[未] ") + t.id + (t.until ? " (" + t.until + "まで)" : ""));
+  } else if (cmd === "spec") {
+    console.log(JSON.stringify(spec(process.argv[3]))); // spec <ネタID>: そのネタの JSON を出す
   } else {
     // next [投稿日 YYYY-MM-DD]: 期限切れのネタは飛ばす
     const date = process.argv[3] || nextDate();
