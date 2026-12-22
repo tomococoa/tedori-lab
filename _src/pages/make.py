@@ -16,6 +16,8 @@ TOOLS={
  "iryohi":("確定申告で戻るお金","医療費控除の還付額"),
  "nenkin":("65歳からの","年金の手取り"),
  "jutaku-loan":("2026年入居の","住宅ローン控除の控除額"),
+ "nenshu-400":("内訳・家族別・地域別","年収400万の手取り"),
+ "nenshu-500":("内訳・家族別・地域別","年収500万の手取り"),
 }
 RELATED={
  "furusato":["genzei-2026","jutaku-loan","iryohi",""],
@@ -30,6 +32,8 @@ RELATED={
  "iryohi":["furusato","fukugyo","","gesshu"],
  "nenkin":["taishokukin","iryohi","nisa",""],
  "jutaku-loan":["furusato","iryohi","","gesshu"],
+ "nenshu-400":["nenshu-500","gesshu","furusato","nenshu-up"],
+ "nenshu-500":["nenshu-400","furusato","nenshu-up","genzei-2026"],
 }
 def related(slug):
     rel=RELATED.get(slug) or [x for x in ["","furusato","fukugyo","nenshu-up"] if x!=slug][:3]
@@ -500,6 +504,78 @@ function run(){const r=TedoriCalc.calc({income:(+$("inc").value||0)*1e4,age:+$("
   ("1年目はどうやって手続きする?","入居した年の分は、翌年に確定申告をします。2026年入居なら2027年2月16日〜3月15日が目安です(還付申告は1月から提出できます)。会社員は2年目以降、年末調整で控除できます。"),
   ("中古住宅でも13年間控除を受けられる?","2026年以降に入居した中古(既存)住宅でも、認定長期優良住宅・認定低炭素住宅・ZEH水準省エネ住宅・省エネ基準適合住宅なら控除期間は13年です(国税庁No.1211-3、令和8年4月1日現在)。省エネ基準を満たさない「その他の住宅」は10年です。"),
   ("住宅ローン控除とふるさと納税は併用できる?","併用できます。ただし住宅ローン控除で所得税が減ると、ふるさと納税の控除上限が下がる場合があります。特に住民税から住宅ローン控除を引く方は、上限より少なめに寄付するのが安全です。")])
+
+# 年収別ページ(/nenshu-400/ など)。数値は calc.js で計算し、解説文は年収ごとに書く。
+NENSHU_PAGES=[400,500]
+def nenshu(y,lead,points,faq):
+    nav=" / ".join(f'<a href="../nenshu-{v}/">年収{v}万円</a>' if v!=y else f"<b>年収{v}万円</b>" for v in NENSHU_PAGES)
+    body='''<section class="card"><label for="inc">額面の年収</label><div class="inc"><input id="inc" type="number" inputmode="numeric" value="@Y@"><b>万円</b></div>'''+common_in+'''
+<label class="chk"><input id="sp" type="checkbox"> 配偶者を扶養している</label>
+<div class="row"><div><label for="dp">扶養する家族(16歳以上)</label><select id="dp"><option>0</option><option>1</option><option>2</option></select></div>
+<div><label for="sd">うち19〜22歳</label><select id="sd"><option>0</option><option>1</option><option>2</option></select></div></div></section>
+<section class="card" aria-live="polite"><div class="big"><small>手取り(年額の目安)</small><strong id="res">-</strong><div class="m">月あたり <b id="rm">-</b>/手取り率 <b id="rt">-</b></div></div>
+<div class="grid"><div class="kv"><small>健康保険(子ども・子育て支援金・介護保険を含む)</small><b id="h">-</b></div><div class="kv"><small>厚生年金</small><b id="p">-</b></div>
+<div class="kv"><small>雇用保険</small><b id="k">-</b></div><div class="kv"><small>所得税(復興特別所得税を含む)</small><b id="it">-</b></div>
+<div class="kv"><small>住民税</small><b id="jm">-</b></div><div class="kv"><small>ふるさと納税の上限(目安)</small><b id="fu">-</b></div></div>
+<p class="note">賞与なし・協会けんぽ加入の会社員として、年収を12で割った月額で社会保険料を計算した概算です。</p></section>
+<h2>年収@Y@万円のポイント</h2>'''+points+'''
+<h2>年収@Y@万円の手取りの内訳(東京都・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>項目</th><th>年額</th><th>月額</th></tr></thead><tbody id="t1"></tbody></table></div>
+<h2>家族構成別の手取り(年収@Y@万円・東京都・30歳)</h2><div style="overflow-x:auto"><table><thead><tr><th>家族構成</th><th>所得税</th><th>住民税</th><th>手取り(年)</th><th>手取り(月)</th><th>ふるさと納税の上限</th></tr></thead><tbody id="t2"></tbody></table></div>
+<p class="note">配偶者は配偶者控除の対象(2026年分は配偶者の合計所得金額62万円以下。給与収入だけなら136万円以下)とした場合です。16〜18歳の子は一般の扶養控除、19〜22歳は特定扶養控除で計算しています。15歳以下の子は扶養控除がないため、手取りは独身と同じです。</p>
+<h2>前後の年収と比べると(東京都・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>年収</th><th>手取り(年)</th><th>手取り(月)</th><th>年収50万円あたりの手取りの差</th></tr></thead><tbody id="t3"></tbody></table></div>
+<h2>都道府県で手取りはどれくらい違う?(年収@Y@万円・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>都道府県</th><th>健康保険料率</th><th>健康保険料(年)</th><th>手取り(年)</th></tr></thead><tbody id="t4"></tbody></table></div>
+<p class="note">協会けんぽの健康保険料率(令和8年度)は都道府県ごとに違います。料率が最も高い県と低い県、東京都・大阪府を並べました。住民税は標準税率で計算しているため、地域による差は健康保険料の差だけです。</p>
+<h2>2025年分と比べた所得税(東京都・30歳)</h2><div style="overflow-x:auto"><table><thead><tr><th>家族構成</th><th>2025年分</th><th>2026年分</th><th>減った額</th></tr></thead><tbody id="t5"></tbody></table></div>
+<p class="note">2026年分(令和8年分)は所得税の基礎控除と給与所得控除の最低額が引き上げられました。減税分は主に2026年12月の年末調整で戻ります。年収ごとの減税額は<a href="../genzei-2026/">2026年の減税額</a>で計算できます。</p>
+<p>ほかの年収の解説: '''+nav+''' / <a href="../">年収別の早見表(150万〜1,500万円)</a></p>
+<h2>計算の根拠</h2>
+<p class="note">・健康保険料率(都道府県別)・介護保険料率1.62%(40〜64歳)・子ども・子育て支援金率0.23%(2026年4月分から)は、協会けんぽ「令和8年度の協会けんぽの保険料率」によります。厚生年金保険料率は18.3%(本人負担9.15%)です。<br>
+・雇用保険料率(一般の事業の労働者負担0.5%、令和8年4月1日〜令和9年3月31日)は、厚生労働省(各都道府県労働局)「令和8年度の雇用保険料率について」によります。<br>
+・所得税は令和8年分(基礎控除は合計所得489万円以下で104万円、489万円超655万円以下で67万円、給与所得控除の最低額74万円)、住民税は令和9年度分(基礎控除43万円・標準税率10%・均等割5,000円。森林環境税1,000円は含みません)で計算しています。財務省「令和8年度税制改正の大綱の概要」、国税庁「令和8年分 年末調整のしかた」によります。<br>
+・平均給与は、国税庁「令和7年分 民間給与実態統計調査」(令和8年9月公表)の、1年を通じて勤務した給与所得者の平均です。<br>
+・実際の社会保険料は「標準報酬月額」の等級で決まり、賞与があると月給と賞与に分けてかかるため、数千円〜数万円ずれることがあります。組合健保・公務員共済の方は料率が違います。</p>'''
+    script='''const c=o=>TedoriCalc.calc(Object.assign({income:@Y@e4,age:30,pref:"東京都"},o)),mm=v=>yen(v/12);
+function run(){const sd=Math.min(+$("sd").value,+$("dp").value),r=TedoriCalc.calc({income:(+$("inc").value||0)*1e4,age:+$("age").value,pref:sel.value,spouse:$("sp").checked,deps:+$("dp").value-sd,specialDeps:sd});
+ $("res").textContent=man(r.tedori);$("rm").textContent=yen(r.monthly);$("rt").textContent=r.income?(r.tedori/r.income*100).toFixed(1)+"%":"-";
+ $("h").textContent=yen(r.health);$("p").textContent=yen(r.pension);$("k").textContent=yen(r.koyo);$("it").textContent=yen(r.incomeTax);$("jm").textContent=yen(r.jumin);
+ $("fu").textContent=r.furusato?"約"+yen(r.furusato):"ほぼメリットなし";}
+const b=c({});$("t1").innerHTML=[["額面の年収",b.income],["健康保険(子ども・子育て支援金を含む)",-b.health],["厚生年金",-b.pension],["雇用保険",-b.koyo],["所得税",-b.incomeTax],["住民税",-b.jumin],["手取り",b.tedori]].map(([n,v])=>`<tr><td>${n}</td><td>${yen(v)}</td><td>${mm(v)}</td></tr>`).join("");
+$("t2").innerHTML=[["独身・共働き",{}],["夫婦(配偶者を扶養)",{spouse:true}],["夫婦+16〜18歳の子",{spouse:true,deps:1}],["夫婦+19〜22歳の子",{spouse:true,specialDeps:1}],["独身・40歳(介護保険あり)",{age:40}]].map(([n,o])=>{const r=c(o);return `<tr><td>${n}</td><td>${yen(r.incomeTax)}</td><td>${yen(r.jumin)}</td><td>${man(r.tedori)}</td><td>${yen(r.monthly)}</td><td>${r.furusato?yen(r.furusato):"-"}</td></tr>`}).join("");
+let pv=null,h3="";for(let v=@Y@-100;v<=@Y@+100;v+=50){const r=c({income:v*1e4});h3+=`<tr><td>${v===@Y@?"<b>"+v+"万円</b>":v+"万円"}</td><td>${man(r.tedori)}</td><td>${yen(r.monthly)}</td><td>${pv?"+"+yen(r.tedori-pv):"-"}</td></tr>`;pv=r.tedori}$("t3").innerHTML=h3;
+const K=TedoriCalc.KENPO,ks=Object.keys(K).sort((a,b)=>K[b]-K[a]),ps=[...new Set([ks[0],ks[1],"大阪府","東京都",ks[ks.length-2],ks[ks.length-1]])];
+$("t4").innerHTML=ps.map(p=>{const r=c({pref:p});return `<tr><td>${p}</td><td>${K[p].toFixed(2)}%</td><td>${yen(r.health)}</td><td>${man(r.tedori)}</td></tr>`}).join("");
+$("t5").innerHTML=[["独身",{}],["夫婦(配偶者を扶養)",{spouse:true}],["夫婦+16〜18歳の子",{spouse:true,deps:1}]].map(([n,o])=>{const a=c(Object.assign({year:2025},o)),r=c(o);return `<tr><td>${n}</td><td>${yen(a.incomeTax)}</td><td>${yen(r.incomeTax)}</td><td>${yen(a.incomeTax-r.incomeTax)}</td></tr>`}).join("");'''
+    Y=str(y)
+    page(f"nenshu-{y}",f"年収{y}万円の手取りはいくら?2026年版|内訳・家族構成別・都道府県別",
+     f"年収{y}万円(額面)の会社員の手取りを、2026年の税制と協会けんぽの料率で計算。健康保険・厚生年金・所得税・住民税の内訳、家族構成別・都道府県別の手取り、2025年分との比較、ふるさと納税の上限の目安がわかります。",
+     f"年収{y}万円の手取りはいくら?",f"2026年版・内訳と家族構成別・都道府県別",
+     lead,body.replace("@Y@",Y),script.replace("@Y@",Y),faq)
+
+nenshu(500,"年収500万円(額面)の会社員の手取りは、東京都・30歳・独身なら年約393万円、月約32.8万円です(賞与なしの場合)。額面から約107万円が社会保険料と税金で差し引かれます。年齢・勤務地・家族構成を変えて計算できます。",
+ '''<ul style="font-size:15px;line-height:1.8;padding-left:1.2em">
+<li><b>手取り率は約79%。</b>差し引かれる約107万円のうち、約73万円が社会保険料(厚生年金約45.8万円・健康保険約25.2万円・雇用保険2.5万円)で、税金(所得税約9.1万円・住民税約24.2万円)より多くなります。</li>
+<li><b>2026年分は所得税が約2.8万円減ります。</b>独身の場合、基礎控除が104万円になったことで課税所得は約178万円となり、所得税率5%の範囲に収まります(2025年分は10%の範囲でした)。所得税は約11.9万円から約9.1万円になります。基礎控除104万円は合計所得489万円以下の人が対象で、給与だけなら年収665万円程度までです。</li>
+<li><b>住民税は変わりません。</b>住民税の基礎控除は43万円のままなので、2026年の所得にかかる住民税(2027年6月から天引き)は約24.2万円で、2025年分と同じです。</li>
+<li><b>平均給与(487万円)と同じくらいの水準です。</b>国税庁の令和7年分 民間給与実態統計調査では、1年を通じて勤務した給与所得者の平均給与は487万円、正社員は559万円でした。</li>
+<li><b>40歳になると手取りが約3.4万円減ります。</b>40〜64歳は介護保険料(1.62%の半分)が健康保険料に加わるためです。</li>
+<li><b>月給の目安。</b>賞与なしなら月給約41.7万円、賞与が年4か月分なら月給約31.3万円+賞与約125万円が年収500万円です。</li>
+<li><b>ふるさと納税の上限は約5.7万円</b>(独身)、配偶者を扶養していると約5万円が目安です。家族構成に合わせて<a href="../furusato/">ふるさと納税の上限額シミュレーター</a>で確認できます。</li></ul>''',
+ [("年収500万円の手取りは月いくら?","東京都・30歳・独身・賞与なしの場合、月約32.8万円(年約393万円)です。賞与がある場合は、月給からの手取りはこれより少なく、残りが賞与の手取りになります。"),
+  ("年収500万円の所得税率は?","2026年分は、独身で社会保険料のほかに控除がない場合、課税所得が約178万円となり、所得税率は5%(復興特別所得税を含めて5.105%)です。2025年分は基礎控除が少なかったため10%の範囲でした。"),
+  ("年収500万円で配偶者を扶養するといくら変わる?","配偶者控除(所得税38万円・住民税33万円)により、所得税と住民税が合わせて約5.2万円減り、手取りは年約398万円になります(東京都・30歳)。")])
+
+nenshu(400,"年収400万円(額面)の会社員の手取りは、東京都・30歳・独身なら年約318万円、月約26.5万円です(賞与なしの場合)。額面から約82万円が社会保険料と税金で差し引かれます。年齢・勤務地・家族構成を変えて計算できます。",
+ '''<ul style="font-size:15px;line-height:1.8;padding-left:1.2em">
+<li><b>手取り率は約79%。</b>差し引かれる約82万円のうち、約59万円が社会保険料(厚生年金約36.6万円・健康保険約20.2万円・雇用保険2万円)で、税金(所得税約5.8万円・住民税約17.7万円)の倍以上です。</li>
+<li><b>2026年分は所得税が約8,200円減ります。</b>基礎控除が104万円に増え、独身の課税所得は約113万円、所得税率は5%です。所得税は約6.6万円から約5.8万円になります。</li>
+<li><b>住民税は所得税の約3倍。</b>住民税の基礎控除は43万円のままで税率は一律10%のため、年収400万円では住民税(約17.7万円)のほうが所得税よりずっと多くなります。住民税は前年の所得にかかり、2026年の所得分は2027年6月から天引きされます。</li>
+<li><b>平均給与(487万円)より少し下の水準です。</b>国税庁の令和7年分 民間給与実態統計調査では、1年を通じて勤務した給与所得者の平均給与は487万円でした。</li>
+<li><b>配偶者と16〜18歳の子を扶養すると、手取りは年約11万円増えます。</b>配偶者控除と扶養控除で所得税・住民税が減るためです(東京都・30歳で約329万円)。</li>
+<li><b>月給の目安。</b>賞与なしなら月給約33.3万円、賞与が年4か月分なら月給25万円+賞与100万円が年収400万円です。</li>
+<li><b>ふるさと納税の上限は約4.2万円</b>(独身)が目安です。<a href="../furusato/">ふるさと納税の上限額シミュレーター</a>で家族構成ごとに確認できます。</li></ul>''',
+ [("年収400万円の手取りは月いくら?","東京都・30歳・独身・賞与なしの場合、月約26.5万円(年約318万円)です。賞与がある場合は、月給からの手取りはこれより少なく、残りが賞与の手取りになります。"),
+  ("年収400万円で一人暮らしはできる?","手取りは月約26.5万円が目安です。家賃は手取りの3分の1以下(約8.8万円以下)に抑えると、ほかの生活費や貯金に回しやすくなります。住民税は入社2年目の6月から天引きが始まるため、1年目は手取りが多めになる点にも注意してください。"),
+  ("年収400万円の所得税率は?","2026年分は、独身で社会保険料のほかに控除がない場合、課税所得が約113万円で、所得税率は5%(復興特別所得税を含めて5.105%)です。")])
 
 # 手書きページ(nenshu-up)の「あわせて読みたい」も同じ定義から差し替える
 _p="../nenshu-up/index.html";_h=open(_p,encoding="utf-8").read()
