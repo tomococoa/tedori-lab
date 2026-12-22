@@ -13,11 +13,12 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="手取りラボ">
 <meta property="og:locale" content="ja_JP">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://tedorilabo.com/og.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://tedorilabo.com/favicon.svg" type="image/svg+xml"><link rel="icon" href="https://tedorilabo.com/favicon.png" type="image/png" sizes="96x96"><link rel="apple-touch-icon" href="https://tedorilabo.com/apple-touch-icon.png">
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebSite", "@id": "https://tedorilabo.com/#website", "name": "手取りラボ", "url": "https://tedorilabo.com/", "description": "2026年(令和8年)の税制改正(基礎控除104万円・年収の壁178万円)と最新の社会保険料率に対応。年収を入れるだけで手取り額・月の手取り・所得税・住民税・ふるさと納税の上限目安がすぐわかる無料計算ツール。", "inLanguage": "ja"}, {"@type": "WebApplication", "name": "手取り計算 2026年(令和8年)版", "url": "https://tedorilabo.com/", "description": "2026年(令和8年)の税制改正(基礎控除104万円・年収の壁178万円)と最新の社会保険料率に対応。年収を入れるだけで手取り額・月の手取り・所得税・住民税・ふるさと納税の上限目安がすぐわかる無料計算ツール。", "applicationCategory": "FinanceApplication", "operatingSystem": "All", "inLanguage": "ja", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "isPartOf": {"@id": "https://tedorilabo.com/#website"}}]}</script>
 <style>
 :root{--ink:#1d2430;--sub:#5b6575;--line:#e3e7ee;--bg:#f6f8fb;--card:#fff;--accent:#0f7b5f;--accent2:#e8f5f0;--warn:#a15c00}
-*{box-sizing:border-box}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;color:var(--ink);background:var(--bg);line-height:1.7}
 header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .brand{display:flex;align-items:center;gap:8px;padding:12px 0;font-weight:700}.brand span{color:var(--accent)}
 .pr{font-size:12px;color:var(--sub);padding:6px 0;border-top:1px dashed var(--line)}
@@ -52,7 +53,7 @@ summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;bor
 <div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
 <main class="wrap">
 <h1>手取り計算 2026年版<br><small style="font-size:15px;color:var(--sub)">年収を入れるだけ。ふるさと納税の上限もわかる</small></h1>
-<p class="lead">2026年の税制改正(年収の壁178万円)と最新の社会保険料率に対応。<span class="badge">更新 2026/12/06</span></p>
+<p class="lead">2026年の税制改正(年収の壁178万円)と最新の社会保険料率に対応。<span class="badge">更新 2026/12/22</span></p>
 
 <section class="card" aria-label="入力">
   <label for="income">額面の年収(ボーナス込み)</label>
@@ -63,36 +64,41 @@ summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;bor
   </div>
   <div class="row">
     <div><label for="deps">扶養する家族(16歳以上)</label><select id="deps"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
-    <div><label for="sdeps">うち19〜22歳の子</label><select id="sdeps"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
+    <div><label for="sdeps">うち19〜22歳の家族</label><select id="sdeps"><option>0</option><option>1</option><option>2</option><option>3</option></select></div>
   </div>
   <label class="chk"><input id="spouse" type="checkbox"> 配偶者を扶養している(配偶者控除)</label>
+  <label class="chk" id="c23w" hidden><input id="c23" type="checkbox"> 23歳未満の子を扶養している(15歳以下も含む。年収850万円超の人の控除に使います)</label>
   <label class="chk"><input id="shaho" type="checkbox" checked> 会社の社会保険(健康保険・厚生年金)に加入している</label>
 </section>
 
 <section class="card" aria-live="polite">
-  <div class="big"><small>あなたの手取り(年間)</small><strong id="tedori">-</strong><div class="m">月あたり <b id="monthly">-</b>(額面の <b id="ratio">-</b>)</div></div>
-  <div class="bar" id="bar"></div>
+  <div class="big"><small>あなたの手取り(年間)</small><strong id="tedori">393.2万円</strong><div class="m">月あたり <b id="monthly">327,700円</b>(額面の <b id="ratio">78.6%</b>)</div></div>
+  <p class="note" id="wall" style="color:var(--warn)" hidden>年収665万5,556円を超えると所得税の基礎控除が104万円から67万円に下がり、手取りがいったん減ります。<a href="nenshu-665/">年収665万円の壁</a></p>
+  <div class="bar" id="bar"><i style="width:78.648%;background:#0f7b5f"></i><i style="width:14.69%;background:#4c8ee8"></i><i style="width:1.822%;background:#f0a33a"></i><i style="width:4.84%;background:#d9534f"></i></div>
   <div class="legend"><span style="--c:#0f7b5f">手取り</span><span style="--c:#4c8ee8">社会保険料</span><span style="--c:#f0a33a">所得税</span><span style="--c:#d9534f">住民税</span></div>
   <div class="grid">
-    <div class="kv"><small>健康保険(介護・支援金含む)</small><b id="health">-</b></div>
-    <div class="kv"><small>厚生年金</small><b id="pension">-</b></div>
-    <div class="kv"><small>雇用保険</small><b id="koyo">-</b></div>
-    <div class="kv"><small>所得税(復興税込み)</small><b id="itax">-</b></div>
-    <div class="kv"><small>住民税(2027年度に払う分)</small><b id="jumin">-</b></div>
-    <div class="kv"><small>所得税の最高税率</small><b id="marginal">-</b></div>
+    <div class="kv"><small>健康保険(介護・支援金含む)</small><b id="health">252,000円</b></div>
+    <div class="kv"><small>厚生年金</small><b id="pension">457,500円</b></div>
+    <div class="kv"><small>雇用保険</small><b id="koyo">25,000円</b></div>
+    <div class="kv"><small>所得税(復興税込み)</small><b id="itax">91,100円</b></div>
+    <div class="kv"><small>住民税(2027年度に払う分)</small><b id="jumin">242,000円</b></div>
+    <div class="kv"><small>所得税の最高税率</small><b id="marginal">5%</b></div>
   </div>
 </section>
 
 <section class="card furu">
   <div style="font-weight:700">ふるさと納税の上限目安(2026年分)</div>
-  <div><strong id="furusato">-</strong> <span class="note">まで自己負担2,000円</span></div>
-  <p class="note" style="margin:6px 0 0">2026年分の寄付は<b>12月31日まで</b>。住宅ローン控除・医療費控除・iDeCoなどがある方は上限が下がるため、少し余裕を持って寄付してください。</p>
-  <div style="margin-top:12px;text-align:center"><div class="note" style="margin-bottom:4px">PR|上限がわかったら、早めの寄付を(12/31締切)</div><a href="https://px.a8.net/svt/ejp?a8mat=4BIK85+95U6OQ+5IMU+5YJRM" rel="nofollow sponsored">全国の美味しい特産品に特化したふるさと納税サイト【ふるさと本舗】</a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIK85+95U6OQ+5IMU+5YJRM" alt=""></div>
+  <div><strong id="furusato">約57,000円</strong> <span class="note">まで自己負担2,000円</span></div>
+  <p class="note" id="ov" style="color:var(--warn);margin:6px 0 0" hidden></p>
+  <p class="note" style="margin:6px 0 0"><span data-until="2027-01-01">2026年分の寄付は<b>12月31日まで</b>。</span><span data-from="2027-01-01" hidden>2026年分の寄付の受付は終わりました(ワンストップ特例の申請書は1月10日必着)。これからの寄付は2027年分です。</span>住宅ローン控除・医療費控除・iDeCoなどがある方は上限が下がるため、少し余裕を持って寄付してください。</p>
+  <div style="margin-top:12px;text-align:center"><div class="note" style="margin-bottom:4px">PR|<span data-until="2027-01-01">上限がわかったら、早めの寄付を(12/31締切)</span><span data-from="2027-01-01" hidden>寄付先をさがす</span></div><a href="https://px.a8.net/svt/ejp?a8mat=4BIK85+95U6OQ+5IMU+5YJRM" rel="nofollow sponsored">全国の美味しい特産品に特化したふるさと納税サイト【ふるさと本舗】</a><img border="0" width="1" height="1" src="https://www13.a8.net/0.gif?a8mat=4BIK85+95U6OQ+5IMU+5YJRM" alt=""></div>
 
 </section>
 
 <h2>ほかの計算ツール</h2>
 <div class="grid">
+<a class="kv" href="gyakusan/" style="text-decoration:none;color:inherit"><small>ほしい手取りから</small><b>手取りから額面を逆算</b></a>
+<a class="kv" href="nenshu-665/" style="text-decoration:none;color:inherit"><small>1円超えると手取りが減る</small><b>年収665万円の壁</b></a>
 <a class="kv" href="furusato/" style="text-decoration:none;color:inherit"><small>家族構成別</small><b>ふるさと納税の上限</b></a>
 <a class="kv" href="genzei-2026/" style="text-decoration:none;color:inherit"><small>2025年と比較</small><b>2026年の減税額</b></a>
 <a class="kv" href="nenshu-up/" style="text-decoration:none;color:inherit"><small>転職・昇給前に</small><b>年収アップ時の手取り</b></a>
@@ -110,29 +116,29 @@ summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;bor
 </div>
 <h2>年収別の手取り早見表(2026年・東京都・30歳・独身)</h2>
 <div style="overflow-x:auto"><table><thead><tr><th>年収</th><th>手取り(年)</th><th>手取り(月)</th><th>ふるさと納税上限</th></tr></thead><tbody>
-<tr><td><a href="?y=150">150万円</a></td><td>126.6万円</td><td>105,520円</td><td>3,000円</td></tr>
-<tr><td><a href="?y=200">200万円</a></td><td>165.0万円</td><td>137,508円</td><td>14,000円</td></tr>
-<tr><td><a href="?y=250">250万円</a></td><td>203.0万円</td><td>169,145円</td><td>21,000円</td></tr>
-<tr><td><a href="?y=300">300万円</a></td><td>241.4万円</td><td>201,200円</td><td>28,000円</td></tr>
-<tr><td><a href="?y=350">350万円</a></td><td>279.9万円</td><td>233,270円</td><td>34,000円</td></tr>
-<tr><td><a href="?y=400">400万円</a></td><td>317.8万円</td><td>264,833円</td><td>42,000円</td></tr>
-<tr><td><a href="?y=450">450万円</a></td><td>355.5万円</td><td>296,270円</td><td>50,000円</td></tr>
-<tr><td><a href="?y=500">500万円</a></td><td>393.2万円</td><td>327,700円</td><td>57,000円</td></tr>
-<tr><td><a href="?y=550">550万円</a></td><td>430.1万円</td><td>358,445円</td><td>69,000円</td></tr>
-<tr><td><a href="?y=600">600万円</a></td><td>466.2万円</td><td>388,500円</td><td>77,000円</td></tr>
-<tr><td><a href="?y=650">650万円</a></td><td>502.2万円</td><td>418,537円</td><td>85,000円</td></tr>
-<tr><td><a href="?y=700">700万円</a></td><td>531.7万円</td><td>443,058円</td><td>108,000円</td></tr>
-<tr><td><a href="?y=750">750万円</a></td><td>562.9万円</td><td>469,045円</td><td>119,000円</td></tr>
-<tr><td><a href="?y=800">800万円</a></td><td>595.3万円</td><td>496,108円</td><td>131,000円</td></tr>
-<tr><td><a href="?y=850">850万円</a></td><td>629.7万円</td><td>524,767円</td><td>143,000円</td></tr>
-<tr><td><a href="?y=900">900万円</a></td><td>661.6万円</td><td>551,308円</td><td>156,000円</td></tr>
-<tr><td><a href="?y=950">950万円</a></td><td>694.4万円</td><td>578,675円</td><td>170,000円</td></tr>
-<tr><td><a href="?y=1000">1000万円</a></td><td>727.3万円</td><td>606,067円</td><td>183,000円</td></tr>
-<tr><td><a href="?y=1100">1100万円</a></td><td>792.5万円</td><td>660,458円</td><td>220,000円</td></tr>
-<tr><td><a href="?y=1200">1200万円</a></td><td>855.4万円</td><td>712,808円</td><td>249,000円</td></tr>
-<tr><td><a href="?y=1300">1300万円</a></td><td>918.2万円</td><td>765,158円</td><td>277,000円</td></tr>
-<tr><td><a href="?y=1400">1400万円</a></td><td>971.4万円</td><td>809,533円</td><td>360,000円</td></tr>
-<tr><td><a href="?y=1500">1500万円</a></td><td>1024.6万円</td><td>853,842円</td><td>394,000円</td></tr>
+<tr><td><a href="?y=150" rel="nofollow">150万円</a></td><td>126.6万円</td><td>105,520円</td><td>3,000円</td></tr>
+<tr><td><a href="?y=200" rel="nofollow">200万円</a></td><td>165.0万円</td><td>137,508円</td><td>13,000円</td></tr>
+<tr><td><a href="?y=250" rel="nofollow">250万円</a></td><td>203.0万円</td><td>169,145円</td><td>21,000円</td></tr>
+<tr><td><a href="?y=300" rel="nofollow">300万円</a></td><td>241.4万円</td><td>201,200円</td><td>28,000円</td></tr>
+<tr><td><a href="?y=350" rel="nofollow">350万円</a></td><td>279.9万円</td><td>233,270円</td><td>34,000円</td></tr>
+<tr><td><a href="nenshu-400/">400万円</a></td><td>317.8万円</td><td>264,833円</td><td>42,000円</td></tr>
+<tr><td><a href="?y=450" rel="nofollow">450万円</a></td><td>355.5万円</td><td>296,270円</td><td>50,000円</td></tr>
+<tr><td><a href="nenshu-500/">500万円</a></td><td>393.2万円</td><td>327,700円</td><td>57,000円</td></tr>
+<tr><td><a href="?y=550" rel="nofollow">550万円</a></td><td>430.1万円</td><td>358,445円</td><td>69,000円</td></tr>
+<tr><td><a href="?y=600" rel="nofollow">600万円</a></td><td>466.2万円</td><td>388,500円</td><td>77,000円</td></tr>
+<tr><td><a href="?y=650" rel="nofollow">650万円</a></td><td>502.2万円</td><td>418,537円</td><td>85,000円</td></tr>
+<tr><td><a href="?y=700" rel="nofollow">700万円</a></td><td>531.7万円</td><td>443,058円</td><td>108,000円</td></tr>
+<tr><td><a href="?y=750" rel="nofollow">750万円</a></td><td>562.9万円</td><td>469,045円</td><td>119,000円</td></tr>
+<tr><td><a href="?y=800" rel="nofollow">800万円</a></td><td>595.3万円</td><td>496,108円</td><td>131,000円</td></tr>
+<tr><td><a href="?y=850" rel="nofollow">850万円</a></td><td>629.7万円</td><td>524,767円</td><td>143,000円</td></tr>
+<tr><td><a href="?y=900" rel="nofollow">900万円</a></td><td>661.6万円</td><td>551,308円</td><td>156,000円</td></tr>
+<tr><td><a href="?y=950" rel="nofollow">950万円</a></td><td>694.4万円</td><td>578,675円</td><td>170,000円</td></tr>
+<tr><td><a href="?y=1000" rel="nofollow">1000万円</a></td><td>727.3万円</td><td>606,067円</td><td>183,000円</td></tr>
+<tr><td><a href="?y=1100" rel="nofollow">1100万円</a></td><td>792.5万円</td><td>660,458円</td><td>220,000円</td></tr>
+<tr><td><a href="?y=1200" rel="nofollow">1200万円</a></td><td>855.4万円</td><td>712,808円</td><td>249,000円</td></tr>
+<tr><td><a href="?y=1300" rel="nofollow">1300万円</a></td><td>918.2万円</td><td>765,158円</td><td>277,000円</td></tr>
+<tr><td><a href="?y=1400" rel="nofollow">1400万円</a></td><td>971.4万円</td><td>809,533円</td><td>360,000円</td></tr>
+<tr><td><a href="?y=1500" rel="nofollow">1500万円</a></td><td>1024.6万円</td><td>853,842円</td><td>394,000円</td></tr>
 </tbody></table></div>
 <p>年収別の詳しい解説(内訳・家族構成別・都道府県別): <a href="nenshu-400/">年収400万円</a> / <a href="nenshu-500/">年収500万円</a></p>
 <p class="note">賞与なし・協会けんぽ加入の概算です。賞与がある方や、組合健保・公務員共済の方は数千〜数万円ずれることがあります。</p>
@@ -140,6 +146,7 @@ summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;bor
 <h2>2026年は何が変わった?</h2>
 <details open><summary>所得税がかかり始める年収が178万円に</summary><p>令和8年度の税制改正で、所得税の基礎控除が最大104万円(本則62万円+特例42万円、合計所得489万円以下)、給与所得控除の最低額が74万円に引き上げられました。会社員の多くは12月の年末調整で減税分が戻ってきます。</p></details>
 <details><summary>子ども・子育て支援金の徴収が始まった</summary><p>2026年4月分から健康保険料に「子ども・子育て支援金」(協会けんぽは0.23%、本人負担は半分)が上乗せされています。このツールの社会保険料にも含めています。</p></details>
+<details><summary>年収665万円を超えると手取りが減る「壁」ができた</summary><p>基礎控除104万円は合計所得489万円(給与だけなら年収665万5,556円)以下の人が対象で、超えると67万円に下がります。独身・東京都なら、超えた瞬間に手取りが約3.7万円減ります。<a href="nenshu-665/">年収665万円の壁の計算</a>で、壁を超えたときの差を確認できます。</p></details>
 <details><summary>雇用保険料は少し下がった</summary><p>2026年4月から、一般の事業の労働者負担は0.5%になりました。</p></details>
 <details><summary>住民税は1年遅れで変わる</summary><p>住民税は前年の所得で決まるため、2026年の収入に対する住民税(2027年6月から天引き)で給与所得控除の引き上げが反映されます。住民税の基礎控除は43万円のままです。</p></details>
 
@@ -150,7 +157,8 @@ summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;bor
 <footer>
 <p><b>計算の根拠</b>:国税庁「令和8年分 年末調整のしかた」/各市区町村「令和9年度 個人住民税の税制改正」/全国健康保険協会「令和8年度 都道府県単位保険料率」/厚生労働省「令和8(2026)年度 雇用保険料率」/総務省「ふるさと納税ポータルサイト」</p>
 <p>本ツールは概算であり、税務上の助言ではありません。正確な税額は税務署・お住まいの自治体・勤務先にご確認ください。</p>
-<p>当サイトはアクセス解析にGoogleアナリティクス(Cookie使用・個人を特定しない)を利用しています。</p>
+<p><a href="about/">運営者情報・計算の方針</a> / <a href="privacy/">プライバシーポリシー</a></p>
+<p>アクセス解析にGoogleアナリティクス(Cookie使用・個人を特定しない)を利用しています。入力した金額は送信しません。</p>
 <p>姉妹サイト:<a href="https://sumahodailab.com/">スマホ代ラボ(スマホ料金の比較・診断)</a> / <a href="https://gimukalab.com/">義務化対応ラボ(カスハラ対策義務化の書類作成)</a></p>
 <p>© 2026 手取りラボ</p>
 </footer>
@@ -162,16 +170,26 @@ summary{font-weight:700;cursor:pointer}footer{margin:40px 0 0;padding:20px 0;bor
  const sel=$("pref");Object.keys(TedoriCalc.KENPO).forEach(p=>{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)});
  const q=new URLSearchParams(location.search);if(q.get("y"))$("income").value=q.get("y");
  function run(){
-  const r=TedoriCalc.calc({income:(+$("income").value||0)*10000,age:+$("age").value,pref:sel.value,deps:+$("deps").value,specialDeps:Math.min(+$("sdeps").value,+$("deps").value),spouse:$("spouse").checked,shaho:$("shaho").checked});
+  const sd=Math.min(+$("sdeps").value,+$("deps").value),y=(+$("income").value||0)*10000;$("c23w").hidden=y<=8500000;
+  const r=TedoriCalc.calc({income:y,age:+$("age").value,pref:sel.value,deps:+$("deps").value-sd,specialDeps:sd,child23:$("c23").checked,spouse:$("spouse").checked,shaho:$("shaho").checked});
   $("tedori").textContent=man(r.tedori);$("monthly").textContent=yen(r.monthly);$("ratio").textContent=r.income?(r.tedori/r.income*100).toFixed(1)+"%":"-";
   $("health").textContent=yen(r.health);$("pension").textContent=yen(r.pension);$("koyo").textContent=yen(r.koyo);
   $("itax").textContent=yen(r.incomeTax);$("jumin").textContent=yen(r.jumin);$("marginal").textContent=(r.marginal*100)+"%";
   $("furusato").textContent=r.furusato?"約"+r.furusato.toLocaleString("ja-JP")+"円":"ほぼメリットなし";
+  $("wall").hidden=!(y>6655556&&y<6710000);
+  $("ov").hidden=r.furusatoOver<500;$("ov").textContent=r.furusatoOver<500?"":"所得税率の境目に近い年収です。上限まで寄付して確定申告すると、自己負担が2,000円より約"+(Math.round(r.furusatoOver/100)*100).toLocaleString("ja-JP")+"円多くなる見込みです(ワンストップ特例なら増えません)。";
   const t=r.income||1, seg=[[r.tedori,"#0f7b5f"],[r.shakai,"#4c8ee8"],[r.incomeTax,"#f0a33a"],[r.jumin,"#d9534f"]];
   $("bar").innerHTML=seg.map(([v,c])=>`<i style="width:${Math.max(0,v/t*100)}%;background:${c}"></i>`).join("");
  }
  document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));run();
 })();
+</script>
+<script>
+(function(){const d=new Date().toLocaleDateString("sv",{timeZone:"Asia/Tokyo"});
+document.querySelectorAll("[data-from],[data-until]").forEach(e=>{const f=e.dataset.from,u=e.dataset.until;e.hidden=!!((f&&d<f)||(u&&d>=u))});
+const ev=(n,p)=>{if(typeof gtag==="function")gtag("event",n,p||{})};
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[rel~="sponsored"]');if(a)ev("ad_click",{ad_name:a.textContent.trim().slice(0,60)})});
+let used=false;document.addEventListener("input",()=>{if(!used){used=true;ev("calc_use")}});})();
 </script>
 </body>
 </html>

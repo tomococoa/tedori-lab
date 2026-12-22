@@ -82,7 +82,7 @@
 
     // 社会保険料(賞与なし・標準報酬は月額をそのまま使う概算)
     let health = 0, pension = 0, koyo = 0;
-    if (shaho) {
+    if (shaho && income > 0) {
       // 標準報酬月額の下限(健康保険58,000円・厚生年金88,000円)と上限を反映
       const monthly = income / 12;
       let hr = KENPO[pref] / 2 + SHIEN / 2 + (age >= 40 && age < 65 ? KAIGO / 2 : 0);
@@ -95,7 +95,10 @@
     }
     const shakai = health + pension + koyo;
 
-    const kyuyoShotoku = income - kyuyoKojo(income, year);
+    // 所得金額調整控除(国税庁No.1411): 給与収入850万円超で23歳未満の扶養親族がいる場合。(収入[上限1,000万円]−850万円)×10%、1円未満切上げ
+    // child23=true で適用。19〜22歳の特定扶養がいれば自動で適用
+    const chosei850 = (opt.child23 || specialDeps > 0) && income > 8500000 ? Math.ceil((Math.min(income, 10000000) - 8500000) / 10) : 0;
+    const kyuyoShotoku = income - kyuyoKojo(income, year) - chosei850;
     // 給与以外の所得(副業の雑所得・事業所得など。収入−必要経費)を合計所得に加える
     const extra = Math.max(0, Math.floor(opt.extra || 0));
     const gokei = kyuyoShotoku + extra;
@@ -109,6 +112,7 @@
     const kojoI = shakai + kisoIncomeTax(gokei, year) + spI + depI + kojoX;
     const taxableI = Math.max(0, floorTo(gokei - kojoI, 1000));
     const { rate, ded } = incomeTaxRate(taxableI);
+    const taxOf = t => { const x = incomeTaxRate(t); return Math.max(0, t * x.rate - x.ded); };
     const baseTax = Math.max(0, taxableI * rate - ded);
     const incomeTax = floorTo(baseTax * 1.021, 100);
 
@@ -132,12 +136,21 @@
     const tedori = income - shakai - incomeTax - jumin;
 
     // ふるさと納税の控除上限(目安)
+    // 特例控除の割合は「住民税の課税所得 − 人的控除の差 − (所得税の基礎控除 − 48万円)」で決まる(横浜市・千代田区の公表式)。0円未満なら90%
+    const tokureiKijun = taxableJ - jintekiDiff - Math.max(0, kisoIncomeTax(gokei, year) - 480000);
+    const furuRate = tokureiKijun < 0 ? 0 : rate;
     const furusato = shotokuwari > 0
-      ? floorTo(shotokuwari * 0.2 / (0.9 - rate * 1.021) + 2000, 1000)
+      ? floorTo(shotokuwari * 0.2 / (0.9 - furuRate * 1.021) + 2000, 1000)
       : 0;
+    // 上限まで寄付して確定申告したとき、所得税率の区分が下がって2,000円を超える自己負担の目安(ワンストップ特例では発生しない)
+    let furusatoOver = 0;
+    if (furusato > 2000 && furuRate > 0) {
+      const x = furusato - 2000;
+      furusatoOver = Math.max(0, Math.round((x * rate - (baseTax - taxOf(Math.max(0, taxableI - x)))) * 1.021));
+    }
 
     return { income, health, pension, koyo, shakai, kyuyoShotoku, gokei, taxableI, baseTax, incomeTax, taxableJ,
-             shotokuwari, kintowari, jumin, tedori, monthly: Math.round(tedori / 12), marginal: rate, furusato };
+             shotokuwari, kintowari, jumin, tedori, monthly: Math.round(tedori / 12), marginal: rate, furusato, furusatoOver, chosei850 };
   }
 
   const api = { calc, KENPO };

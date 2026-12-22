@@ -1,4 +1,9 @@
 import re,os,subprocess,json
+# ページの一覧と更新日(sitemap と各ページの「更新」表示の元)。ページを追加・変更したら pages.json の日付を直す
+PAGES=json.load(open("pages/pages.json",encoding="utf-8"))
+DAY=lambda slug:PAGES[slug].replace("-","/")
+# 全ページ共通の head(アイコン・OGP画像)・フッター・末尾スクリプト。トップ(template.html)にも build.js から同じ部品が入る
+PARTS=json.loads(subprocess.run(["node","-e","console.log(JSON.stringify(require('./parts.js')))"],capture_output=True,text=True,check=True,encoding="utf-8").stdout)
 src=open("../index.html",encoding="utf-8").read()
 style=src.split("<style>")[1].split("</style>")[0]
 # 「あわせて読みたい」(関連ツール)。新しいページを作ったら TOOLS と RELATED に1行ずつ足す。
@@ -18,12 +23,16 @@ TOOLS={
  "jutaku-loan":("2026年入居の","住宅ローン控除の控除額"),
  "nenshu-400":("内訳・家族別・地域別","年収400万の手取り"),
  "nenshu-500":("内訳・家族別・地域別","年収500万の手取り"),
+ "gyakusan":("ほしい手取りから","手取りから額面を逆算"),
+ "nenshu-665":("1円超えると手取りが減る","年収665万円の壁"),
 }
 RELATED={
  "furusato":["genzei-2026","jutaku-loan","iryohi",""],
- "genzei-2026":["furusato","nenshu-kabe","gesshu",""],
- "nenshu-up":["gesshu","furusato","fukugyo","shitsugyo"],
- "gesshu":["","nenshu-up","nenshu-kabe","genzei-2026"],
+ "genzei-2026":["furusato","nenshu-665","nenshu-kabe",""],
+ "nenshu-up":["nenshu-665","gyakusan","furusato","shitsugyo"],
+ "gesshu":["gyakusan","","nenshu-up","nenshu-kabe"],
+ "gyakusan":["gesshu","nenshu-up","nenshu-665",""],
+ "nenshu-665":["nenshu-up","genzei-2026","furusato","gyakusan"],
  "shitsugyo":["taishokukin","nenshu-up","fukugyo"],
  "nisa":["furusato","fukugyo","taishokukin"],
  "nenshu-kabe":["gesshu","fukugyo","genzei-2026","furusato"],
@@ -39,33 +48,38 @@ def related(slug):
     rel=RELATED.get(slug) or [x for x in ["","furusato","fukugyo","nenshu-up"] if x!=slug][:3]
     items="".join(f'<a class="kv" href="../{x+"/" if x else ""}" style="text-decoration:none;color:inherit"><small>{TOOLS[x][0]}</small><b>{TOOLS[x][1]}</b></a>' for x in rel)
     return f'<!--RELATED--><h2>あわせて読みたい</h2>\n<div class="grid">{items}</div><!--/RELATED-->'
+AD_KAKUTEI=open("kakutei_ads.html",encoding="utf-8").read().strip()
 def page(slug,title,desc,h1,sub,lead,body,script,faq):
+    body=body.replace("@AD_KAKUTEI@",AD_KAKUTEI)
     faqh="".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in faq)
     url=f"https://tedorilabo.com/{slug}/"
     strip=lambda t:re.sub(r"<[^>]+>","",t)
+    crumb={"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"手取りラボ","item":"https://tedorilabo.com/"},{"@type":"ListItem","position":2,"name":strip(h1),"item":url}]}
     ld=[{"@context":"https://schema.org","@type":"WebApplication","name":f"{title}|手取りラボ","url":url,"description":desc,"applicationCategory":"FinanceApplication","operatingSystem":"All","inLanguage":"ja","offers":{"@type":"Offer","price":"0","priceCurrency":"JPY"},"isPartOf":{"@type":"WebSite","name":"手取りラボ","url":"https://tedorilabo.com/"}}]
+    ld[0]["dateModified"]=PAGES[slug]
+    ld.append(crumb)
     if faq: ld.append({"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":strip(q),"acceptedAnswer":{"@type":"Answer","text":strip(a)}} for q,a in faq]})
     ldh="".join('<script type="application/ld+json">'+json.dumps(x,ensure_ascii=False).replace("</","<\\/")+'</script>' for x in ld)
-    ogh=f'<meta property="og:title" content="{title}|手取りラボ"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="手取りラボ"><meta property="og:locale" content="ja_JP"><meta name="twitter:card" content="summary">'
+    ogh=f'<meta property="og:title" content="{title}|手取りラボ"><meta property="og:description" content="{desc}"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="手取りラボ"><meta property="og:locale" content="ja_JP">'+PARTS["head"]
     html=f'''<!DOCTYPE html>
 <html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}|手取りラボ</title><meta name="description" content="{desc}">
 <link rel="canonical" href="https://tedorilabo.com/{slug}/">{ogh}{ldh}<style>{style}</style></head><body>
 <header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
 <div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
-<main class="wrap"><h1>{h1}<br><small style="font-size:15px;color:var(--sub)">{sub}</small></h1><p class="lead">{lead}</p>
+<main class="wrap"><h1>{h1}<br><small style="font-size:15px;color:var(--sub)">{sub}</small></h1><p class="lead">{lead} <span class="badge">更新 {DAY(slug)}</span></p>
 {body}
 <h2>よくある質問</h2>{faqh}
 <details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
 {related(slug)}
 <p><a href="../">← 手取り計算(トップ)へ</a></p>
-<footer><p>計算の根拠や注意事項は<a href="../">トップページ</a>をご覧ください。本ツールは概算であり、税務上の助言ではありません。</p><p>アクセス解析にGoogleアナリティクス(Cookie使用)を利用しています。</p><p>姉妹サイト:<a href="https://sumahodailab.com/">スマホ代ラボ(スマホ料金の比較・診断)</a> / <a href="https://gimukalab.com/">義務化対応ラボ(カスハラ対策義務化の書類作成)</a></p><p>© 2026 手取りラボ</p></footer>
+<footer><p>本ツールは概算であり、税務上の助言ではありません。正確な金額は税務署・お住まいの自治体・勤務先にご確認ください。</p>{PARTS["foot"].replace("@R@","../")}</footer>
 </main><script src="../calc.js"></script><script>
 (function(){{const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\\.0$/,"")+"万円";
 const sel=$("pref");if(sel)Object.keys(TedoriCalc.KENPO).forEach(p=>{{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)}});
 {script}
 document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));run();}})();
-</script></body></html>'''
+</script>{PARTS["tail"]}</body></html>'''
     os.makedirs(f"../{slug}",exist_ok=True);open(f"../{slug}/index.html","w",encoding="utf-8").write(html)
 
 common_in='''<div class="row"><div><label for="age">年齢</label><input id="age" type="number" inputmode="numeric" value="30"></div>
@@ -75,20 +89,26 @@ common_in='''<div class="row"><div><label for="age">年齢</label><input id="age
 page("furusato","ふるさと納税の上限額シミュレーター 2026年分|家族構成別の早見表つき",
  "年収と家族構成を入れるだけで、2026年分(令和8年分)のふるさと納税の控除上限額の目安がわかる無料シミュレーター。独身・夫婦・子どもありの年収別早見表つき。",
  "ふるさと納税の上限額シミュレーター","2026年分・家族構成別にすぐわかる",
- "2026年の税制改正と最新の社会保険料率で、自己負担2,000円で済む寄付額の目安を計算します。2026年分の寄付は12月31日までです。",
+ "2026年の税制改正と最新の社会保険料率で、自己負担2,000円で済む寄付額の目安を計算します。<span data-until=\'2027-01-01\'>2026年分の寄付は12月31日までです。</span><span data-from=\'2027-01-01\' hidden>2026年分の寄付の受付は終わりました。ワンストップ特例の申請書は1月10日必着、間に合わない場合は確定申告で控除を受けられます。これからの寄付は2027年分です。</span>",
  '''<section class="card"><label for="inc">額面の年収</label><div class="inc"><input id="inc" type="number" inputmode="numeric" value="500"><b>万円</b></div>'''+common_in+'''
 <label class="chk"><input id="sp" type="checkbox"> 配偶者を扶養している</label>
 <div class="row"><div><label for="dp">扶養する家族(16歳以上)</label><select id="dp"><option>0</option><option>1</option><option>2</option></select></div>
-<div><label for="sd">うち19〜22歳</label><select id="sd"><option>0</option><option>1</option><option>2</option></select></div></div></section>
+<div><label for="sd">うち19〜22歳</label><select id="sd"><option>0</option><option>1</option><option>2</option></select></div></div>
+<label class="chk" id="c23w" hidden><input id="c23" type="checkbox"> 23歳未満の子を扶養している(15歳以下も含む。年収850万円超の人の「所得金額調整控除」に使います)</label></section>
 <section class="card furu" aria-live="polite"><div class="big"><small>控除上限額の目安</small><strong id="res">-</strong><div class="m">住民税の所得割 <b id="sw">-</b>/所得税率 <b id="mr">-</b></div></div>
-<p class="note">住宅ローン控除・医療費控除・iDeCoなどがある方は上限が下がります。1〜2割ほど余裕をもって寄付するのがおすすめです。15歳以下の子は扶養控除の対象外のため、上限には影響しません。</p>'''+open('furusato_ads.html',encoding='utf-8').read()+'''</section>
+<p class="note" id="ov" style="color:var(--warn)" hidden></p>
+<p class="note">住宅ローン控除・医療費控除・iDeCoなどがある方は上限が下がります。1〜2割ほど余裕をもって寄付するのがおすすめです。15歳以下の子は扶養控除の対象外のため、年収850万円以下なら上限には影響しません。</p>'''+open('furusato_ads.html',encoding='utf-8').read()+'''</section>
 <h2>年収別・家族構成別の上限早見表(東京都・30歳)</h2><div style="overflow-x:auto"><table><thead><tr><th>年収</th><th>独身・共働き</th><th>夫婦(配偶者扶養)</th><th>夫婦+高校生</th><th>夫婦+大学生</th></tr></thead><tbody id="tbl"></tbody></table></div>''',
  '''const c=o=>TedoriCalc.calc(Object.assign({age:+$("age").value,pref:sel.value},o));
-function run(){const sd=Math.min(+$("sd").value,+$("dp").value),r=c({income:(+$("inc").value||0)*1e4,spouse:$("sp").checked,deps:+$("dp").value-sd,specialDeps:sd});
+function run(){const sd=Math.min(+$("sd").value,+$("dp").value),y=(+$("inc").value||0)*1e4,r=c({income:y,spouse:$("sp").checked,deps:+$("dp").value-sd,specialDeps:sd,child23:$("c23").checked});
+$("c23w").hidden=y<=85e5;$("ov").hidden=r.furusatoOver<500;$("ov").textContent=r.furusatoOver<500?"":"所得税率の境目に近い年収です。上限まで寄付して確定申告すると、自己負担が2,000円より約"+(Math.round(r.furusatoOver/100)*100).toLocaleString("ja-JP")+"円多くなる見込みです(ワンストップ特例なら増えません)。";
 $("res").textContent=r.furusato?"約"+r.furusato.toLocaleString("ja-JP")+"円":"ほぼメリットなし";$("sw").textContent=yen(r.shotokuwari);$("mr").textContent=(r.marginal*100)+"%";}
 let h="";for(let y=300;y<=1500;y+=(y<1000?100:250)){const g=o=>{const r=TedoriCalc.calc(Object.assign({income:y*1e4,age:30,pref:"東京都"},o));return r.furusato?r.furusato.toLocaleString("ja-JP")+"円":"-"};
-h+=`<tr><td>${y}万円</td><td>${g({})}</td><td>${g({spouse:true})}</td><td>${g({spouse:true,deps:1})}</td><td>${g({spouse:true,specialDeps:1})}</td></tr>`}$("tbl").innerHTML=h;''',
- [("上限を超えて寄付するとどうなる?","上限を超えた分は控除されず、純粋な自己負担になります。損をするわけではありませんが、節税にはなりません。"),
+h+=`<tr><td>${y}万円</td><td>${g({})}</td><td>${g({spouse:true})}</td><td>${g({spouse:true,deps:1,child23:true})}</td><td>${g({spouse:true,specialDeps:1})}</td></tr>`}$("tbl").innerHTML=h;''',
+ [("2025年より上限が下がったのはなぜ?","2026年分は所得税の基礎控除が最大104万円に上がり、所得税率の区分が10%から5%に下がる人がいます。税率が下がると、住民税から引かれる「特例控除」の割合が上がるぶん、上限額(住民税の所得割の20%までで決まる額)は下がります。独身・年収500万円では約6万1,000円から約5万7,000円になります。"),
+  ("上限の範囲内なのに自己負担が2,000円を超えることはある?","あります。寄付をすると所得税の課税所得が減るため、税率の境目(課税所得195万・330万・695万・900万円など)をまたぐと、確定申告で戻る所得税が計算より少なくなります。このツールは、その可能性がある年収では超える金額の目安を表示します。ワンストップ特例では所得税の分も住民税から引かれるため、この差は出ません。"),
+  ("ワンストップ特例の申請はいつまで?","寄付した翌年の1月10日必着です。2026年分は2027年1月10日までに、寄付した自治体に届く必要があります。間に合わなかった場合は、確定申告(還付申告)をすれば控除を受けられます。医療費控除などで確定申告をする人は、ワンストップ特例の分も申告書に書いてください。"),
+  ("上限を超えて寄付するとどうなる?","上限を超えた分は控除されず、純粋な自己負担になります。損をするわけではありませんが、節税にはなりません。"),
   ("会社員でも確定申告は必要?","寄付先が5自治体以内で、ほかに確定申告の必要がなければ「ワンストップ特例」を使えば確定申告は不要です。")])
 
 # 2. 2026年の減税額
@@ -120,11 +140,12 @@ page("gesshu","月収から手取りを計算 2026年版|額面の給料から�
 <div class="grid"><div class="kv"><small>健康保険(月)</small><b id="h">-</b></div><div class="kv"><small>厚生年金(月)</small><b id="p">-</b></div>
 <div class="kv"><small>雇用保険(月)</small><b id="k">-</b></div><div class="kv"><small>所得税(月)</small><b id="it">-</b></div><div class="kv"><small>住民税(月・平均)</small><b id="jm">-</b></div><div class="kv"><small>年収(額面)</small><b id="yr">-</b></div></div>
 <p class="note">ボーナスがある場合は、年収全体で計算した天引きを月給とボーナスの割合で按分した概算です。</p></section>
+<p>「手取りで月30万円ほしい」のように、ほしい手取りから額面を知りたい場合は<a href="../gyakusan/">手取りから額面を逆算</a>するツールを使ってください。</p>
 <h2>月給別の手取り早見表(ボーナスなし・東京都・30歳)</h2><div style="overflow-x:auto"><table><thead><tr><th>月給(額面)</th><th>手取り(月)</th><th>手取り率</th></tr></thead><tbody id="tbl"></tbody></table></div>''',
  '''function run(){const m=(+$("m").value||0)*1e4,b=(+$("bn").value||0)*1e4,y=m*12+b,r=TedoriCalc.calc({income:y,age:+$("age").value,pref:sel.value}),sh=y?m*12/y:1;
 const f=v=>yen(v*sh/12);$("res").textContent=yen((y-r.shakai-r.incomeTax-r.jumin)*sh/12);$("ty").textContent=man(r.tedori);
 $("h").textContent=f(r.health);$("p").textContent=f(r.pension);$("k").textContent=f(r.koyo);$("it").textContent=f(r.incomeTax);$("jm").textContent=f(r.jumin);$("yr").textContent=man(y);}
-let h="";for(let m=15;m<=80;m+=(m<50?5:10)){const r=TedoriCalc.calc({income:m*12e4,age:30,pref:"東京都"});h+=`<tr><td>${m}万円</td><td>${yen(r.monthly)}</td><td>${(r.tedori/r.income*100).toFixed(1)}%</td></tr>`}$("tbl").innerHTML=h;''',
+let h="";for(let m=15;m<=80;m+=(m<40?1:m<50?5:10)){const r=TedoriCalc.calc({income:m*12e4,age:30,pref:"東京都"});h+=`<tr><td>${m}万円</td><td>${yen(r.monthly)}</td><td>${(r.tedori/r.income*100).toFixed(1)}%</td></tr>`}$("tbl").innerHTML=h;''',
  [("新卒1年目は住民税がかからない?","住民税は前年の所得にかかるため、新卒1年目は原則かかりません。その分、このツールの結果より手取りが多くなります。"),
   ("手取りは額面の何割?","年収300万〜600万円の会社員なら、おおよそ額面の77〜81%が手取りになります(2026年・協会けんぽ加入の場合)。")])
 
@@ -192,9 +213,15 @@ page("nisa","新NISAつみたてシミュレーター|毎月の積立額と利�
 <p class="note">年3%は計算例として置いた仮定の数字で、将来の利回りを示すものではありません。利回り0%や1%でも試して、元本との差を確かめてください。</p>
 <h2>新NISAの枠(2026年12月時点)</h2><div style="overflow-x:auto"><table><thead><tr><th></th><th>つみたて投資枠</th><th>成長投資枠</th></tr></thead><tbody>
 <tr><td>年間投資枠</td><td>120万円</td><td>240万円</td></tr><tr><td>非課税保有限度額</td><td colspan="2" style="text-align:center">合計1,800万円(うち成長投資枠は1,200万円まで)</td></tr>
-<tr><td>非課税保有期間</td><td colspan="2" style="text-align:center">無期限</td></tr><tr><td>口座を開ける年齢</td><td colspan="2" style="text-align:center">18歳以上</td></tr></tbody></table></div>
+<tr><td>非課税保有期間</td><td colspan="2" style="text-align:center">無期限</td></tr><tr><td>口座を開ける年齢</td><td>18歳以上(2027年1月からは0歳から)</td><td>18歳以上</td></tr></tbody></table></div>
+<h2>2027年1月から:0〜17歳もつみたて投資枠を使える(こどもNISA)</h2>
+<div style="overflow-x:auto"><table><thead><tr><th></th><th>0〜17歳</th><th>18歳以上</th></tr></thead><tbody>
+<tr><td>使える枠</td><td>つみたて投資枠のみ</td><td>つみたて投資枠+成長投資枠</td></tr><tr><td>年間投資枠</td><td>60万円</td><td>合計360万円</td></tr><tr><td>非課税保有限度額</td><td>600万円</td><td>合計1,800万円</td></tr>
+<tr><td>払い出し</td><td>原則できない。12歳以降は、本人の教育費や生活費に充てる場合に所定の書類で非課税の払い出しが可能</td><td>いつでも可能</td></tr></tbody></table></div>
+<p>年60万円は毎月5万円です。上の計算で「毎月の積立額」を5万円、積立期間を10年にすると、上限の600万円を使い切った場合の金額がわかります。</p>
 <h2>計算の根拠</h2>
-<p class="note">・月利=年利÷12として、毎月の積立と複利を月単位で計算しています。手数料(信託報酬など)は含みません。<br>
+<p class="note">・0〜17歳のつみたて投資枠(年60万円・総額600万円・2027年1月から・払い出しの条件)は、日本証券業協会「0歳からNISA口座が開設できるようになります!」と金融庁の令和8年度税制改正の資料によります。<br>
+・月利=年利÷12として、毎月の積立と複利を月単位で計算しています。手数料(信託報酬など)は含みません。<br>
 ・NISAの枠は金融庁「新しいNISA」の資料(年間投資枠:つみたて投資枠120万円・成長投資枠240万円、非課税保有限度額1,800万円・うち成長投資枠1,200万円、保有期間無期限、枠は簿価残高方式で売却後に再利用可)によります。生涯枠は元本(簿価)で数えるため、このツールでは元本の合計が1,800万円に達した時点で積立を止めて計算します。<br>
 ・課税口座の税率は、国税庁タックスアンサーNo.1463の上場株式等の譲渡所得等の税率20%(所得税15%・住民税5%)に、復興特別所得税(所得税額×2.1%)を加えた20.315%です。</p>''',
  '''function sim(mo,ini,rate,yrs){const r=rate/100/12;let v=0,p=0,rows=[];const add=x=>{const c=Math.max(0,Math.min(x,1800e4-p));p+=c;v+=c;return c};
@@ -242,7 +269,7 @@ page("nenshu-kabe","年収の壁 2026年版|パート年収別の手取りを社
 ・扶養親族・同一生計配偶者の合計所得金額要件(58万円→62万円)は同FAQ、配偶者特別控除の区分(配偶者の合計所得金額95万円以下で38万円、133万円超で0円)は国税庁タックスアンサーNo.2672によります。給与収入への換算は「収入−74万円」(給与収入219万1,000円未満)で計算しています。<br>
 ・住民税:江戸川区「令和9年度 住民税の改正」(給与所得控除の最低保障額74万円、単身で非課税となる給与収入の目安119万円以下、扶養の要件136万円)によります。<br>
 ・社会保険:厚生労働省「年収の壁への対応」(被扶養者の年収要件130万円未満、19歳以上23歳未満は150万円未満)、日本年金機構「2026年10月に社会保険の短時間労働者に係る賃金要件が撤廃されました」(週20時間以上・従業員51人以上・学生でないこと)によります。<br>
-・保険料率は協会けんぽの都道府県別料率と厚生年金18.3%(本人負担は半分)、標準報酬月額の下限(健康保険5.8万円・厚生年金8.8万円)を使った概算です。住民税は標準税率10%・均等割5,000円で計算しています。</p>''',
+・保険料率は協会けんぽの都道府県別料率と厚生年金18.3%(本人負担は半分)、標準報酬月額の下限(健康保険5.8万円・厚生年金8.8万円)を使った概算です。住民税は標準税率10%・均等割など5,000円で計算しています。</p>''',
  '''function wl(y,ins,st,r){const w=[],m=y/1e4;
  w.push(r.jumin>0?"住民税がかかります(年"+yen(r.jumin)+")。":"住民税はかからない見込みです(119万円以下。自治体により異なります)。");
  if(ins==0)w.push(m>=(st?150:130)?"家族の社会保険の扶養に入れません("+(st?150:130)+"万円以上)。国民健康保険・国民年金への加入が必要になり、手取りは上の表示より少なくなります。":"家族の社会保険の扶養に入れる年収です("+(st?150:130)+"万円未満。見込み年収で判定)。");
@@ -261,7 +288,7 @@ let h="";for(let y=100;y<=220;y+=10){const a=TedoriCalc.calc({income:y*1e4,age:3
   ("130万円と136万円の違いは?","130万円は社会保険(健康保険・年金)の扶養の基準で、今後1年間の見込み年収で判定します。136万円は税金(配偶者控除・扶養控除)の基準で、その年1〜12月の給与収入で判定します。判定する制度も時期も別のものです。")])
 
 # 7. 退職金の手取り
-page("taishokukin","退職金の手取り計算|退職所得控除と税金を勤続年数から計算",
+page("taishokukin","退職金の手取り計算|100万・500万・1000万・2000万円の早見表つき【勤続年数別】",
  "退職金の額と勤続年数を入れるだけで、退職所得控除・所得税・住民税と手取り額がわかる無料ツール。勤続5年以下の短期退職手当等・役員の特定役員退職手当等にも対応。勤続年数×退職金額の手取り早見表つき。",
  "退職金の手取り計算","退職所得控除と税金を勤続年数から計算",
  "退職金(退職一時金)は、ほかの所得と分けて課税され、勤続年数に応じた「退職所得控除」が差し引かれます。退職金の額と勤続年数から、所得税・住民税と手取りを計算します。社会保険料はかかりません。",
@@ -275,7 +302,7 @@ page("taishokukin","退職金の手取り計算|退職所得控除と税金を�
 <p class="note" id="msg"></p></section>
 <h2>退職所得控除の早見表</h2><div style="overflow-x:auto"><table><thead><tr><th>勤続年数</th><th>退職所得控除</th><th>勤続年数</th><th>退職所得控除</th></tr></thead><tbody id="kt"></tbody></table></div>
 <p class="note">退職金がこの金額以下なら、税金はかかりません(従業員の場合)。</p>
-<h2>勤続年数×退職金額の手取り早見表(従業員の場合)</h2><div style="overflow-x:auto"><table><thead><tr><th>退職金</th><th>勤続10年</th><th>20年</th><th>30年</th><th>38年</th><th>42年</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<h2>勤続年数×退職金額の手取り早見表(従業員の場合)</h2><div style="overflow-x:auto"><table><thead><tr><th>退職金</th><th>勤続2年</th><th>5年</th><th>10年</th><th>20年</th><th>30年</th><th>38年</th></tr></thead><tbody id="tbl"></tbody></table></div>
 <h2>計算の根拠</h2>
 <p class="note">・退職所得控除(勤続20年以下は40万円×勤続年数・最低80万円、20年超は800万円+70万円×(勤続年数−20年)、障害者になったことが直接の原因の退職は100万円加算、1年未満の端数は1年に切上げ)と、退職所得の金額((収入−退職所得控除)×1/2。勤続5年以下の役員等は1/2なし、勤続5年以下の役員等以外は控除後300万円を超える部分に1/2なし)は、国税庁タックスアンサーNo.1420「退職金を受け取ったとき(退職所得)」によります。<br>
 ・所得税は所得税の速算表で計算し、復興特別所得税(所得税額の2.1%)を加えています。<br>
@@ -292,13 +319,15 @@ function run(){const amt=(+$("amt").value||0)*1e4,n=+$("yrs").value||0,yaku=$("t
  $("kj").textContent=yen(r.k);$("so").textContent=yen(r.s);$("it").textContent=yen(r.it);$("jm").textContent=yen(r.jm);
  const c=Math.max(1,Math.ceil(n));$("msg").textContent=(c<=5?(yaku?"勤続5年以下の役員等の退職金(特定役員退職手当等)のため、1/2の計算がありません。":"勤続5年以下のため短期退職手当等として、控除後300万円を超える部分は1/2になりません。"):"控除後の金額の1/2に課税されます。")+(r.s==0?" 退職所得控除の範囲内のため、税金はかかりません。":"");}
 let h="";for(let i=0;i<8;i++){const a=[1,3,5,10,15,20,25,30][i],b=[32,35,36,37,38,40,42,45][i];h+=`<tr><td>${a}年</td><td>${man(kojo(a))}</td><td>${b}年</td><td>${man(kojo(b))}</td></tr>`}$("kt").innerHTML=h;
-h="";[500,1000,1500,2000,2500,3000,4000].forEach(v=>{h+=`<tr><td>${v}万円</td>`+[10,20,30,38,42].map(n=>`<td>${man(tx(v*1e4,n,false,false).net)}</td>`).join("")+"</tr>"});$("tbl").innerHTML=h;''',
- [("退職金に社会保険料はかかる?","退職金(退職一時金)には健康保険料・厚生年金保険料・雇用保険料はかかりません。かかるのは所得税(復興特別所得税を含む)と住民税で、通常は支払時に差し引かれます。"),
+h="";[100,200,300,500,800,1000,1500,2000,2500,3000,4000].forEach(v=>{h+=`<tr><td>${v}万円</td>`+[2,5,10,20,30,38].map(n=>`<td>${man(tx(v*1e4,n,false,false).net)}</td>`).join("")+"</tr>"});$("tbl").innerHTML=h;''',
+ [("退職金100万円の手取りはいくら?","勤続3年以上なら100万円がそのまま手取りです。退職所得控除が勤続3年で120万円あり、税金がかからないためです。勤続2年以下の場合は控除が80万円なので、残り20万円の半分の10万円に課税され、所得税5,105円と住民税1万円を引いた約98万5,000円になります。"),
+  ("退職金1000万円の手取りはいくら?","勤続25年以上なら退職所得控除が1,150万円以上になり、1,000万円がそのまま手取りです。勤続20年(控除800万円)では、残り200万円の半分の100万円に課税され、所得税約5万1,000円と住民税10万円を引いた約984万9,000円が目安です。"),
+  ("退職金に社会保険料はかかる?","退職金(退職一時金)には健康保険料・厚生年金保険料・雇用保険料はかかりません。かかるのは所得税(復興特別所得税を含む)と住民税で、通常は支払時に差し引かれます。"),
   ("確定申告は必要?","会社に「退職所得の受給に関する申告書」を提出していれば、源泉徴収で課税が完了するため原則不要です。提出していない場合は20.42%が差し引かれるため、確定申告で精算します。"),
   ("勤続年数に端数があるときは?","1年未満の端数は1年に切り上げます。たとえば勤続10年2か月なら11年として計算します。")])
 
 # 8. 副業の税金
-page("fukugyo","副業の税金計算 2026年版|20万円ルールと増える所得税・住民税",
+page("fukugyo","副業の税金はいくら?20万・50万・60万・100万円の早見表と計算 2026年版",
  "本業の年収と副業の収入・経費を入れるだけで、副業で増える所得税・住民税と副業の手取り、確定申告が必要かどうか(20万円ルール)がわかる無料ツール。2026年分(令和8年分)の税制に対応。",
  "副業の税金計算","増える所得税・住民税と、20万円ルールの判定",
  "会社員が給与以外に副業(業務委託・ネット販売・執筆など)で所得を得た場合に、本業の給与と合算して増える所得税(復興特別所得税を含む)と住民税を計算します。副業の所得は「収入−必要経費」です。",
@@ -310,8 +339,13 @@ page("fukugyo","副業の税金計算 2026年版|20万円ルールと増える�
 <div class="kv"><small>増える所得税</small><b id="it">-</b></div><div class="kv"><small>増える住民税</small><b id="jm">-</b></div></div>
 <h3 style="font-size:15px;margin:14px 0 6px">確定申告は必要?</h3><p id="judge" style="margin:0;font-size:14px;line-height:1.7"></p>
 <p class="note">副業先で所得税が源泉徴収されている場合(原稿料・デザイン料などの報酬)は、確定申告でこの増税額との差額を精算します。社会保険料は本業の給与で決まるため、業務委託などの副業では増えない前提です(副業先でも雇用されて社会保険に入る場合を除く)。</p></section>
-<h2>本業の年収×副業の所得で増える税金(東京都・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>本業の年収</th><th>副業10万円</th><th>20万円</th><th>50万円</th><th>100万円</th><th>200万円</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<h2>本業の年収×副業の所得で増える税金(東京都・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>本業の年収</th><th>副業10万円</th><th>20万円</th><th>30万円</th><th>50万円</th><th>60万円</th><th>80万円</th><th>100万円</th><th>200万円</th></tr></thead><tbody id="tbl"></tbody></table></div>
 <p class="note">「副業○万円」は収入から経費を引いた所得の金額です。表の金額は所得税(復興特別所得税を含む)と住民税の増加額の合計です。</p>
+<h2>副業で年60万円(月5万円)稼いだ場合</h2>
+<p>経費を引いた所得が60万円なら、20万円を超えるため所得税の確定申告が必要です。本業の年収ごとに、増える税金と手元に残る金額は次のとおりです(東京都・30歳・独身)。</p>
+<div style="overflow-x:auto"><table><thead><tr><th>本業の年収</th><th>増える所得税</th><th>増える住民税</th><th>副業の手取り(60万円のうち)</th></tr></thead><tbody id="t60"></tbody></table></div>
+<p>本業の年収が600万円前後の人は、副業を足すと合計所得が489万円を超え、所得税の基礎控除が104万円から67万円に下がることがあります。その場合は、税率から想像するより多く所得税が増えます(<a href="../nenshu-665/">年収665万円の壁</a>)。</p>
+@AD_KAKUTEI@
 <h2>20万円ルールの整理</h2><div style="overflow-x:auto"><table><thead><tr><th>副業の所得(給与以外)</th><th>所得税の確定申告</th><th>住民税の申告</th></tr></thead><tbody>
 <tr><td>20万円以下</td><td>原則不要(医療費控除・ふるさと納税などで確定申告をする場合は、副業の所得も含めて申告)</td><td>必要(確定申告をしない場合、お住まいの市区町村へ申告)</td></tr>
 <tr><td>20万円超</td><td>必要</td><td>確定申告をすれば不要(確定申告の内容が市区町村に送られます)</td></tr>
@@ -320,14 +354,15 @@ page("fukugyo","副業の税金計算 2026年版|20万円ルールと増える�
 <h2>計算の根拠</h2>
 <p class="note">・確定申告が必要な人の基準(給与を1か所から受けていて、給与所得・退職所得以外の所得金額の合計額が20万円を超える人など)は、国税庁タックスアンサーNo.1900「給与所得者で確定申告が必要な人」によります。<br>
 ・20万円以下で確定申告をしない場合も住民税の申告が必要なことは、横浜市「給与以外に副収入がある場合の住民税の申告は」・名古屋市「市民税・県民税の申告に関するQ&A」(住民税には所得税のような申告の省略範囲はない)によります。<br>
-・所得税・住民税は、トップページと同じ計算(令和8年分の所得税:基礎控除・給与所得控除の改正後、復興特別所得税2.1%/令和9年度の住民税:標準税率10%・均等割5,000円/2026年度の協会けんぽ・厚生年金・雇用保険の料率)で、副業の所得を本業の給与所得に加えた場合と加えない場合の差を出しています。合計所得金額が489万円を超えると所得税の基礎控除が小さくなる影響も含みます。<br>
+・所得税・住民税は、トップページと同じ計算(令和8年分の所得税:基礎控除・給与所得控除の改正後、復興特別所得税2.1%/令和9年度の住民税:標準税率10%・均等割など5,000円/2026年度の協会けんぽ・厚生年金・雇用保険の料率)で、副業の所得を本業の給与所得に加えた場合と加えない場合の差を出しています。合計所得金額が489万円を超えると所得税の基礎控除が小さくなる影響も含みます。<br>
 ・青色申告特別控除、副業での損失と他の所得との損益通算、源泉徴収された税額の精算は計算に含みません。</p>''',
  '''function df(y,s,age,p){const a=TedoriCalc.calc({income:y,age,pref:p}),b=TedoriCalc.calc({income:y,age,pref:p,extra:s});return {a,b,i:b.incomeTax-a.incomeTax,j:b.jumin-a.jumin}}
 function run(){const y=(+$("inc").value||0)*1e4,rv=(+$("sr").value||0)*1e4,ex=(+$("ex").value||0)*1e4,s=Math.max(0,rv-ex),r=df(y,s,+$("age").value,sel.value),t=r.i+r.j;
  $("res").textContent=yen(t);$("net").textContent=yen(rv-ex-t);$("rt").textContent=s?(t/s*100).toFixed(1)+"%":"-";
  $("so").textContent=yen(s);$("mr").textContent=(r.b.marginal*100)+"%";$("it").textContent=yen(r.i);$("jm").textContent=yen(r.j);
  $("judge").textContent=s>200000?"副業の所得が20万円を超えるため、所得税の確定申告が必要です(翌年2月16日〜3月15日が原則の期間)。確定申告をすれば、住民税の申告は別にしなくてかまいません。":s>0?"副業の所得が20万円以下のため、ほかに申告する理由がなければ所得税の確定申告は不要です。ただし住民税には20万円ルールがないため、お住まいの市区町村に住民税の申告が必要です。医療費控除やふるさと納税(6自治体以上)などで確定申告をする場合は、副業の所得も含めて申告します。":"副業の所得がない(収入が経費以下)の場合、増える税金はありません。";}
-let h="";[300,400,500,600,800,1000].forEach(y=>{h+=`<tr><td>${y}万円</td>`+[10,20,50,100,200].map(s=>{const r=df(y*1e4,s*1e4,30,"東京都");return `<td>${yen(r.i+r.j)}</td>`}).join("")+"</tr>"});$("tbl").innerHTML=h;''',
+let h="";[300,400,500,600,800,1000].forEach(y=>{h+=`<tr><td>${y}万円</td>`+[10,20,30,50,60,80,100,200].map(s=>{const r=df(y*1e4,s*1e4,30,"東京都");return `<td>${yen(r.i+r.j)}</td>`}).join("")+"</tr>"});$("tbl").innerHTML=h;
+h="";[300,400,500,600,700,800,1000].forEach(y=>{const r=df(y*1e4,6e5,30,"東京都");h+=`<tr><td>${y}万円</td><td>${yen(r.i)}</td><td>${yen(r.j)}</td><td>${yen(6e5-r.i-r.j)}</td></tr>`});$("t60").innerHTML=h;''',
  [("副業が20万円以下なら税金はかからない?","かかります。20万円ルールは所得税の確定申告が不要になる基準で、所得税・住民税がかからないという意味ではありません。住民税は申告して納める必要があります。"),
   ("20万円は収入?所得?","所得(収入から必要経費を引いた金額)で判定します。たとえば収入30万円・経費12万円なら所得は18万円です。"),
   ("副業の税金はいつ払う?","所得税は確定申告をして原則3月15日までに納めます。住民税は翌年6月以降に、本業の給与からの天引きなどで納めます。")])
@@ -372,14 +407,14 @@ page("iryohi","医療費控除はいくら戻る?還付額計算 2026年分|セ�
 ・領収書の提出の代わりに「医療費控除の明細書」を付けます。健康保険組合などから届く「医療費のお知らせ(医療費通知)」を使うと明細の記入を省略できます。e-Taxならマイナポータル連携で医療費のデータを自動で入力できます。<br>
 ・ふるさと納税でワンストップ特例を申請していても、確定申告をすると特例は使われなくなります。寄附金控除も確定申告書に必ず書いてください(<a href="../furusato/">ふるさと納税の上限額シミュレーター</a>)。<br>
 ・副業の所得が20万円以下でも、確定申告をするなら副業の所得も含めて申告します(<a href="../fukugyo/">副業の税金計算</a>)。</p>
-<div style="margin-top:12px"><div class="note" style="margin-bottom:4px">PR|確定申告ソフトで申告書を作る場合</div><div><a href="https://px.a8.net/svt/ejp?a8mat=4BIUFI+RZEZE+35XE+609HU" rel="nofollow sponsored">やよいの青色申告オンライン</a><img border="0" width="1" height="1" src="https://www11.a8.net/0.gif?a8mat=4BIUFI+RZEZE+35XE+609HU" alt=""></div><div style="margin-top:4px"><a href="https://px.a8.net/svt/ejp?a8mat=4BIUFI+18NJX6+4JGQ+BX3J6" rel="nofollow sponsored">自動化でカンタンに書類作成 マネーフォワード クラウド確定申告</a><img border="0" width="1" height="1" src="https://www12.a8.net/0.gif?a8mat=4BIUFI+18NJX6+4JGQ+BX3J6" alt=""></div></div>
+@AD_KAKUTEI@
 <h2>2027年(令和9年分)からのセルフメディケーション税制の見直し</h2>
 <p>令和8年度の税制改正で、セルフメディケーション税制の対象に消化器官用薬、生薬を含む鎮咳去痰薬、OTC検査薬などが加わり、やせることや美容が目的で使われるおそれのある医薬品は対象から外れます。スイッチOTC医薬品の適用期限はなくなり、それ以外の医薬品は5年延長されます。これらは2027年(令和9年)以降に購入した分から適用されるため、2026年分の申告は今までどおりの対象品目で計算します。</p>
 <h2>計算の根拠</h2>
 <p class="note">・医療費控除の計算(10万円・総所得金額等の5%・上限200万円)は国税庁タックスアンサーNo.1120「医療費を支払ったとき(医療費控除)」、対象になる医療費・ならないものはNo.1122「医療費控除の対象となる医療費」によります。<br>
 ・セルフメディケーション税制(1万2,000円を超える部分・上限8万8,000円、一定の取組の要件、通常の医療費控除と併用できないこと、選択の変更ができないこと)はNo.1129「セルフメディケーション税制(特定一般用医薬品等購入費を支払ったときの医療費控除の特例)」によります。<br>
 ・還付申告の提出期間はNo.2030「還付申告」によります。2027年以降の見直しは厚生労働省「令和8年度 税制改正の概要(厚生労働省関係)」によります。<br>
-・税額はトップページと同じ計算(令和8年分の所得税:改正後の基礎控除・給与所得控除、復興特別所得税2.1%/令和9年度の住民税:標準税率10%・均等割5,000円/2026年度の協会けんぽ・厚生年金・雇用保険の料率)です。住宅ローン控除・iDeCo・生命保険料控除などほかの控除があると戻る額は変わります。源泉徴収された所得税より多くは戻りません。</p>''',
+・税額はトップページと同じ計算(令和8年分の所得税:改正後の基礎控除・給与所得控除、復興特別所得税2.1%/令和9年度の住民税:標準税率10%・均等割など5,000円/2026年度の協会けんぽ・厚生年金・雇用保険の料率)です。住宅ローン控除・iDeCo・生命保険料控除などほかの控除があると戻る額は変わります。源泉徴収された所得税より多くは戻りません。</p>''',
  '''function gain(o,d){const a=TedoriCalc.calc(o),b=TedoriCalc.calc(Object.assign({},o,{kojo:d}));return {i:a.incomeTax-b.incomeTax,j:a.jumin-b.jumin,a}}
 function ded1(o,med,hos){const s=TedoriCalc.calc(o).kyuyoShotoku,th=Math.min(100000,Math.floor(s*0.05));return Math.min(2000000,Math.max(0,med-hos-th))}
 function run(){const o={income:(+$("inc").value||0)*1e4,age:+$("age").value,pref:sel.value,spouse:$("sp").checked};
@@ -396,7 +431,7 @@ let h="";[200,300,400,500,600,800,1000].forEach(y=>{const o={income:y*1e4,age:30
   ("医療費控除とセルフメディケーション税制は両方使える?","併用はできず、どちらか一方を選びます。選んだあとに更正の請求などで変更することもできないため、申告前に両方の金額を比べてください。"),
   ("医療費控除はいつまでに申告すればいい?","会社員などの還付申告は、医療費を支払った年の翌年1月1日から5年間提出できます。2026年分なら2027年1月から申告できます。")])
 
-page("nenkin","年金の手取り計算 2026年分|公的年金等控除と所得税・住民税",
+page("nenkin","年金の手取りはいくら?100万・200万・260万円などの早見表と計算 2026年分",
  "年金の年額と年齢を入れるだけで、公的年金等控除・所得税・住民税と年金の手取り(年額・月額・2か月ごとの振込額)の目安がわかる無料ツール。2026年分(令和8年分)の基礎控除の引き上げ、確定申告不要制度と住民税非課税の目安も判定します。",
  "年金の手取り計算","公的年金等控除と所得税・住民税から、年金の手取りを計算",
  "老齢年金(国民年金・厚生年金・企業年金など)は「雑所得」として課税され、年齢と年金額に応じた「公的年金等控除」が差し引かれます。2026年分(令和8年分)の所得税と2027年度の住民税で、年金の手取りを計算します。",
@@ -404,6 +439,7 @@ page("nenkin","年金の手取り計算 2026年分|公的年金等控除と所�
 <div class="row"><div><label for="ag">年齢(2026年12月31日時点)</label><select id="ag"><option value="65">65歳以上(昭和37年1月1日以前生まれ)</option><option value="64">65歳未満(昭和37年1月2日以後生まれ)</option></select></div>
 <div><label for="sp">配偶者</label><select id="sp"><option value="0">扶養していない・いない</option><option value="1">扶養している(70歳未満)</option><option value="2">扶養している(70歳以上)</option></select></div></div>
 <label for="sk">年金から天引き・自分で払った社会保険料(年額。介護保険料・国民健康保険料・後期高齢者医療保険料など)</label><div class="inc"><input id="sk" type="number" inputmode="numeric" value="0"><b>円</b></div>
+<p class="note" style="margin:6px 0 0"><button type="button" id="kgb" style="font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--accent)">介護保険料の全国平均(年74,700円)を入れる</button></p>
 <label for="ot">年金以外の所得(給与所得・事業所得など。収入ではなく所得)</label><div class="inc"><input id="ot" type="number" inputmode="decimal" value="0"><b>万円</b></div></section>
 <section class="card" aria-live="polite"><div class="big"><small>年金の手取り(年額の目安)</small><strong id="res">-</strong><div class="m">月あたり <b id="rm">-</b>/2か月ごとの振込 <b id="r2">-</b></div></div>
 <div class="grid"><div class="kv"><small>公的年金等控除</small><b id="kj">-</b></div><div class="kv"><small>年金の雑所得</small><b id="zs">-</b></div>
@@ -411,8 +447,10 @@ page("nenkin","年金の手取り計算 2026年分|公的年金等控除と所�
 <div class="kv"><small>社会保険料(入力額)</small><b id="sh">-</b></div><div class="kv"><small>手取り率</small><b id="rt">-</b></div></div>
 <h3 style="font-size:15px;margin:14px 0 6px">確定申告と住民税の判定</h3><ul id="jd" style="margin:0;padding-left:1.2em;font-size:14px;line-height:1.7"></ul>
 <p class="note">介護保険料・国民健康保険料・後期高齢者医療保険料は、お住まいの市区町村と所得によって大きく違うため、このツールでは自動計算しません。年金の「振込通知書」や「源泉徴収票」に書かれた天引き額(年額)を入れてください。0円のままだと、社会保険料を引く前の金額になります。</p></section>
-<h2>年金収入別の税金と手取り(65歳以上・単身・社会保険料0円・東京都など1級地)</h2><div style="overflow-x:auto"><table><thead><tr><th>年金(年額)</th><th>雑所得</th><th>所得税</th><th>住民税</th><th>税引き後(年)</th><th>税引き後(月)</th></tr></thead><tbody id="tbl"></tbody></table></div>
-<p class="note">社会保険料(介護保険料・健康保険料)を引く前の金額です。実際には、ここから市区町村の介護保険料などが差し引かれます。社会保険料が多いほど税金は少し下がります。</p>
+<h2>年金収入別の税金と手取り(65歳以上・単身・東京都など1級地)</h2><div style="overflow-x:auto"><table><thead><tr><th>年金(年額)</th><th>所得税</th><th>住民税</th><th>税引き後(年)</th><th>介護保険料も引いた額(年)</th><th>介護保険料も引いた額(月)</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">「税引き後」は社会保険料を0円とした金額です。右の2列は、65歳以上の介護保険料を全国平均の月6,225円(年74,700円。2024〜2026年度)とした場合で、介護保険料は所得と市区町村で変わります。国民健康保険料・後期高齢者医療保険料は含まないため、実際の手取りはさらに少なくなります。</p>
+<h2>65歳未満で年金を受け取る場合(単身・社会保険料0円)</h2><div style="overflow-x:auto"><table><thead><tr><th>年金(年額)</th><th>所得税</th><th>住民税</th><th>税引き後(年)</th><th>税引き後(月)</th></tr></thead><tbody id="t64"></tbody></table></div>
+<p class="note">65歳未満は公的年金等控除が60万円から(65歳以上は110万円から)のため、同じ年金額でも税金が多くなります。</p>
 <h2>公的年金等控除の表(2026年分)</h2><div style="overflow-x:auto"><table><thead><tr><th>年齢</th><th>公的年金等の収入</th><th>雑所得の金額</th></tr></thead><tbody>
 <tr><td rowspan="6">65歳未満</td><td>60万円以下</td><td>0円</td></tr><tr><td>60万円超130万円未満</td><td>収入−60万円</td></tr><tr><td>130万円以上410万円未満</td><td>収入×0.75−27万5千円</td></tr>
 <tr><td>410万円以上770万円未満</td><td>収入×0.85−68万5千円</td></tr><tr><td>770万円以上1,000万円未満</td><td>収入×0.95−145万5千円</td></tr><tr><td>1,000万円以上</td><td>収入−195万5千円</td></tr>
@@ -430,8 +468,9 @@ page("nenkin","年金の手取り計算 2026年分|公的年金等控除と所�
 ・所得税の基礎控除(合計所得489万円以下は104万円=62万円+特例42万円、489万円超655万円以下は67万円)は、財務省「令和8年度税制改正の大綱の概要」によります。住民税の基礎控除は43万円です。<br>
 ・配偶者控除(本人の合計所得900万円以下で一般38万円・70歳以上の老人控除対象配偶者48万円、配偶者の合計所得62万円以下)は国税庁タックスアンサーNo.1191「配偶者控除」によります。配偶者が65歳以上で年金収入だけなら、172万円以下が目安です。<br>
 ・確定申告不要制度(公的年金等の収入400万円以下かつ年金以外の所得20万円以下)と、2026年分の還付の扱いは、国税庁「年金受給者の確定申告不要制度について」(令和8年12月)によります。<br>
+・65歳以上の介護保険料の全国平均(月6,225円)は、厚生労働省「第9期計画期間における介護保険の第1号保険料について」(令和6〜8年度)によります。<br>
 ・住民税が非課税になる年金収入の目安は、日本年金機構「住民税の非課税限度額基準について」(2026年9月3日更新)によります。<br>
-・住民税は標準税率10%・均等割5,000円で計算しています(森林環境税1,000円は含みません)。寡婦・ひとり親・障害者控除、生命保険料控除などは含みません。</p>''',
+・住民税は標準税率10%と、均等割4,000円・森林環境税1,000円の合計5,000円で計算しています。寡婦・ひとり親・障害者控除、生命保険料控除などは含みません。</p>''',
  '''function zk(v,o){if(o){if(v<=11e5)return 0;if(v<33e5)return v-11e5}else{if(v<=6e5)return 0;if(v<13e5)return v-6e5}
  if(v<41e5)return Math.floor(v*.75-275e3);if(v<77e5)return Math.floor(v*.85-685e3);if(v<1e7)return Math.floor(v*.95-1455e3);return v-1955e3}
 function nk(v,o,sk,ot,sp){const z=zk(v,o),r=TedoriCalc.calc({income:0,shaho:false,extra:z+ot,kojo:sk,spouse:sp>0,oldSpouse:sp==2,pref:"東京都"});return {z,r,net:v-sk-r.incomeTax-r.jumin}}
@@ -444,7 +483,9 @@ function run(){const v=(+$("nk").value||0)*1e4,o=$("ag").value=="65",sk=Math.max
  if(ot0>1e7)j.push("年金以外の所得が1,000万円を超える場合は公的年金等控除が少なくなるため、このツールの結果より税金が多くなります。");
  if(sp>0)j.push("配偶者控除は、配偶者の合計所得金額が62万円以下(65歳以上で年金収入だけなら172万円以下)の場合です。");
  $("jd").innerHTML=j.map(t=>"<li>"+t+"</li>").join("");}
-let h="";[100,150,155,180,200,250,300,350,400,500].forEach(m=>{const x=nk(m*1e4,true,0,0,0);h+=`<tr><td>${m}万円</td><td>${yen(x.z)}</td><td>${yen(x.r.incomeTax)}</td><td>${yen(x.r.jumin)}</td><td>${man(x.net)}</td><td>${yen(x.net/12)}</td></tr>`});$("tbl").innerHTML=h;''',
+$("kgb").addEventListener("click",()=>{$("sk").value=74700;run()});
+let h="";[80,100,120,140,150,155,160,170,180,190,200,210,220,230,240,250,260,270,280,290,300,320,350,400,500].forEach(m=>{const x=nk(m*1e4,true,0,0,0),k=nk(m*1e4,true,74700,0,0);h+=`<tr><td>${m}万円</td><td>${yen(x.r.incomeTax)}</td><td>${yen(x.r.jumin)}</td><td>${yen(x.net)}</td><td>${yen(k.net)}</td><td>${yen(k.net/12)}</td></tr>`});$("tbl").innerHTML=h;
+h="";[60,80,100,120,150,180,200,250,300].forEach(m=>{const x=nk(m*1e4,false,0,0,0);h+=`<tr><td>${m}万円</td><td>${yen(x.r.incomeTax)}</td><td>${yen(x.r.jumin)}</td><td>${yen(x.net)}</td><td>${yen(x.net/12)}</td></tr>`});$("t64").innerHTML=h;''',
  [("年金にも税金はかかる?","かかります。老齢年金は雑所得として所得税・住民税の対象です。ただし公的年金等控除と基礎控除があるため、65歳以上で年金だけの単身の方なら、2026年分は年金収入が約214万円以下なら所得税はかかりません(社会保険料控除がない場合)。障害年金・遺族年金は非課税です。"),
   ("年金の振込額が年額÷6と違うのはなぜ?","年金は2か月分ずつ偶数月に振り込まれ、そこから所得税・住民税・介護保険料・健康保険料が天引きされます。住民税の天引き額は10月・12月・2月と、4月・6月・8月で変わることがあるため、振込額は毎回同じとは限りません。"),
   ("確定申告をしなくていいのに、還付申告をしたほうがいい場合は?","医療費が多かった年(医療費控除)や、源泉徴収票に載っていない社会保険料・生命保険料を払っている場合などは、確定申告をすると所得税が戻ることがあります。")])
@@ -531,7 +572,7 @@ def nenshu(y,lead,points,faq):
 <h2>計算の根拠</h2>
 <p class="note">・健康保険料率(都道府県別)・介護保険料率1.62%(40〜64歳)・子ども・子育て支援金率0.23%(2026年4月分から)は、協会けんぽ「令和8年度の協会けんぽの保険料率」によります。厚生年金保険料率は18.3%(本人負担9.15%)です。<br>
 ・雇用保険料率(一般の事業の労働者負担0.5%、令和8年4月1日〜令和9年3月31日)は、厚生労働省(各都道府県労働局)「令和8年度の雇用保険料率について」によります。<br>
-・所得税は令和8年分(基礎控除は合計所得489万円以下で104万円、489万円超655万円以下で67万円、給与所得控除の最低額74万円)、住民税は令和9年度分(基礎控除43万円・標準税率10%・均等割5,000円。森林環境税1,000円は含みません)で計算しています。財務省「令和8年度税制改正の大綱の概要」、国税庁「令和8年分 年末調整のしかた」によります。<br>
+・所得税は令和8年分(基礎控除は合計所得489万円以下で104万円、489万円超655万円以下で67万円、給与所得控除の最低額74万円)、住民税は令和9年度分(基礎控除43万円・標準税率10%、均等割4,000円と森林環境税1,000円の合計5,000円)で計算しています。財務省「令和8年度税制改正の大綱の概要」、国税庁「令和8年分 年末調整のしかた」によります。<br>
 ・平均給与は、国税庁「令和7年分 民間給与実態統計調査」(令和8年9月公表)の、1年を通じて勤務した給与所得者の平均です。<br>
 ・実際の社会保険料は「標準報酬月額」の等級で決まり、賞与があると月給と賞与に分けてかかるため、数千円〜数万円ずれることがあります。組合健保・公務員共済の方は料率が違います。</p>'''
     script='''const c=o=>TedoriCalc.calc(Object.assign({income:@Y@e4,age:30,pref:"東京都"},o)),mm=v=>yen(v/12);
@@ -577,8 +618,182 @@ nenshu(400,"年収400万円(額面)の会社員の手取りは、東京都・30�
   ("年収400万円で一人暮らしはできる?","手取りは月約26.5万円が目安です。家賃は手取りの3分の1以下(約8.8万円以下)に抑えると、ほかの生活費や貯金に回しやすくなります。住民税は入社2年目の6月から天引きが始まるため、1年目は手取りが多めになる点にも注意してください。"),
   ("年収400万円の所得税率は?","2026年分は、独身で社会保険料のほかに控除がない場合、課税所得が約113万円で、所得税率は5%(復興特別所得税を含めて5.105%)です。")])
 
-# 手書きページ(nenshu-up)の「あわせて読みたい」も同じ定義から差し替える
-_p="../nenshu-up/index.html";_h=open(_p,encoding="utf-8").read()
-if "<!--RELATED-->" in _h: _h=re.sub(r"<!--RELATED-->.*?<!--/RELATED-->",lambda m:related("nenshu-up"),_h,flags=re.S)
-else: _h=_h.replace('<p><a href="../">← 手取り計算(トップ)へ</a></p>',related("nenshu-up")+'\n<p><a href="../">← 手取り計算(トップ)へ</a></p>',1)
-open(_p,"w",encoding="utf-8").write(_h)
+
+# 年収アップ(もとは手書きページ。2026-12-22 から make.py で生成)
+page("nenshu-up","年収が上がると手取りはいくら増える?2026年版 年収アップ手取りシミュレーター",
+ "今の年収と転職・昇給後の年収を入れるだけで、手取りが年間・月あたりいくら増えるかを2026年の税制・社会保険料率で計算。年収50万円アップで手取りは何万円増えるか、増えにくい年収帯(665万円の壁)もわかります。",
+ "年収が上がると手取りはいくら増える?","転職・昇給前に、本当に増える金額をチェック",
+ "年収が上がっても、税金と社会保険料も増えるので手取りは同じだけ増えません。2026年の税制・料率で、実際に増える金額を計算します。",
+ """<section class="card"><div class="row"><div><label for="a">今の年収</label><div class="inc"><input id="a" type="number" inputmode="numeric" value="400"><b>万円</b></div></div>
+<div><label for="b">上がった後の年収</label><div class="inc"><input id="b" type="number" inputmode="numeric" value="500"><b>万円</b></div></div></div>"""+common_in+"""</section>
+<section class="card" aria-live="polite"><div class="big"><small>手取りの増加(年間)</small><strong id="up">-</strong><div class="m">月あたり <b id="upm">-</b>(額面アップ分の <b id="keep">-</b>が手元に残る)</div></div>
+<div class="grid"><div class="kv"><small>今の手取り</small><b id="ta">-</b></div><div class="kv"><small>上がった後の手取り</small><b id="tb">-</b></div>
+<div class="kv"><small>社会保険料の増加</small><b id="ds">-</b></div><div class="kv"><small>税金の増加</small><b id="dt">-</b></div>
+<div class="kv"><small>ふるさと納税上限(今)</small><b id="fa">-</b></div><div class="kv"><small>ふるさと納税上限(後)</small><b id="fb">-</b></div></div></section>
+<h2>年収アップ別・手取りの増え方(東京都・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>年収の変化</th><th>手取りの増加(年)</th><th>月あたり</th><th>手元に残る割合</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">賞与なし・協会けんぽ加入の概算です。住民税は翌年から上がるため、上がった年は手取りの増え方が一時的に大きく見えることがあります。</p>
+<h2>増えにくい年収帯:665万円前後</h2>
+<p>2026年分と2027年分の所得税は、年収665万5,556円(給与だけの場合)を超えると基礎控除が104万円から67万円に下がります。東京都・30歳・独身なら、年収655万円から675万円に20万円上がっても、手取りは1年で約10.2万円しか増えません。昇給や残業でこの年収をまたぐ人は、<a href="../nenshu-665/">年収665万円の壁</a>で自分の条件の差を確認してください。</p>""",
+ """const c=(y,age,pref)=>TedoriCalc.calc({income:y*10000,age,pref}),sg=v=>v>=0?"+":"";
+function run(){const age=+$("age").value,p=sel.value,A=c(+$("a").value||0,age,p),B=c(+$("b").value||0,age,p),d=B.tedori-A.tedori,gross=B.income-A.income;
+ $("up").textContent=sg(d)+man(d);$("upm").textContent=sg(d)+yen(d/12);$("keep").textContent=gross>0?(d/gross*100).toFixed(0)+"%":"-";
+ $("ta").textContent=man(A.tedori);$("tb").textContent=man(B.tedori);$("ds").textContent=yen(B.shakai-A.shakai);$("dt").textContent=yen(B.incomeTax+B.jumin-A.incomeTax-A.jumin);$("fa").textContent=yen(A.furusato);$("fb").textContent=yen(B.furusato);}
+let h="";[[300,350],[350,400],[400,450],[400,500],[450,500],[500,550],[500,600],[600,650],[650,700],[600,700],[700,800],[800,1000]].forEach(([x,y])=>{const d=c(y,30,"東京都").tedori-c(x,30,"東京都").tedori;h+=`<tr><td>${x}万→${y}万円</td><td>+${man(d)}</td><td>+${yen(d/12)}</td><td>${(d/(y-x)/100).toFixed(0)}%</td></tr>`});$("tbl").innerHTML=h;""",
+ [("年収が上がって手取りが減ることはある?","あります。会社員では、年収が665万5,556円を少し超えたとき(所得税の基礎控除が37万円下がる。2026年分・2027年分)と、パートなどで社会保険に新しく入るときです。665万円の壁は、東京都・30歳・独身なら年収671万円まで上がれば、超える前の手取りに戻ります。"),
+  ("年収が50万円上がると手取りはいくら増える?","年収400万円から450万円なら約37.7万円(月あたり約3.1万円)です。年収650万円から700万円では約29.4万円に下がります。基礎控除が下がり、所得税率も10%から20%の範囲に入るためです(東京都・30歳・独身)。")])
+
+# 手取りから額面を逆算
+page("gyakusan","手取りから額面を逆算|手取り20万・25万・30万円に必要な月給と年収【2026年版】",
+ "ほしい手取り(月または年)を入れるだけで、必要な額面の月給と年収を逆算する無料ツール。手取り15万〜100万円の早見表、賞与あり・なし、年齢・都道府県・扶養にも対応。2026年の税制と協会けんぽの料率で計算します。",
+ "手取りから額面を逆算","手取り30万円ほしいなら、額面はいくら必要?",
+ "転職の希望年収や求人票の月給を考えるときに、「手取りでいくらほしいか」から必要な額面を計算します。税金と社会保険料は年収によって率が変わるため、手取りを0.8で割る方法よりも正確に出せます。",
+ """<section class="card"><div class="row"><div><label for="t">ほしい手取り</label><div class="inc"><input id="t" type="number" inputmode="decimal" value="30"><b>万円</b></div></div>
+<div><label for="un">期間</label><select id="un"><option value="m">月の手取り</option><option value="y">年の手取り</option></select></div></div>
+<label for="bn">賞与(年間)</label><select id="bn"><option value="0">なし</option><option value="2">月給の2か月分</option><option value="3">月給の3か月分</option><option value="4">月給の4か月分</option><option value="5">月給の5か月分</option></select>"""+common_in+"""
+<label class="chk"><input id="sp" type="checkbox"> 配偶者を扶養している(配偶者控除)</label>
+<label for="dp">扶養する家族(16〜18歳・23歳以上)</label><select id="dp"><option>0</option><option>1</option><option>2</option></select></section>
+<section class="card" aria-live="polite"><div class="big"><small>必要な額面の月給</small><strong id="res">-</strong><div class="m">額面の年収 <b id="yr">-</b>/手取り率 <b id="rt">-</b></div></div>
+<div class="grid"><div class="kv"><small>年間の手取り</small><b id="ty">-</b></div><div class="kv"><small>賞与(額面・年間)</small><b id="by">-</b></div>
+<div class="kv"><small>社会保険料(年)</small><b id="sh">-</b></div><div class="kv"><small>所得税+住民税(年)</small><b id="tx">-</b></div></div>
+<p class="note" id="msg"></p></section>
+<h2>月の手取りから見る、必要な月給と年収(東京都・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>月の手取り</th><th>月給(賞与なし)</th><th>年収(賞与なし)</th><th>月給(賞与4か月)</th><th>年収(賞与4か月)</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<p class="note">「賞与4か月」は、月の手取りのほかに月給4か月分の賞与が別に出る場合です。同じ月の手取りでも年収が高くなって税率が上がるため、必要な月給は賞与なしより少し高くなります。</p>
+<h2>年の手取りから見る、必要な年収</h2><div style="overflow-x:auto"><table><thead><tr><th>年の手取り</th><th>必要な年収</th><th>手取り率</th></tr></thead><tbody id="t2"></tbody></table></div>
+<h2>同じ手取りでも、条件で必要な額面は変わる</h2><div style="overflow-x:auto"><table><thead><tr><th>条件</th><th>手取り月20万円</th><th>月25万円</th><th>月30万円</th><th>月40万円</th></tr></thead><tbody id="t3"></tbody></table></div>
+<p class="note">金額は賞与なしの場合に必要な年収です。40歳から介護保険料が加わるため、必要な額面が上がります。配偶者控除・扶養控除があると税金が減るため、必要な額面は下がります。</p>
+<h2>「手取り÷0.8」はどこまで使える?</h2>
+<p>目安としてよく使われる「手取り÷0.8」は、月の手取りが23万円前後(年収345万円前後)ならほぼ合います。それより手取りが多いと額面が足りなくなります。たとえば月の手取り50万円は、0.8で割ると62.5万円ですが、実際には月給約67.2万円が必要です。年収が上がるほど所得税率が上がるためです。手取り月30万円の場合も、0.8で割ると37.5万円、計算では約38万円と5,000円ほど違います。</p>
+<h2>求人票や内定の条件と比べるときの注意</h2>
+<ul style="font-size:15px;line-height:1.8;padding-left:1.2em">
+<li><b>入社1年目と2年目で手取りが変わります。</b>住民税は前年の所得にかかるため、前年に収入がなかった人は1年目の住民税がなく、その分手取りが多くなります。このツールは住民税を払う年の金額です。</li>
+<li><b>求人票の月給に固定残業代や手当が含まれていないか確認してください。</b>通勤手当は税金がかからない範囲でも社会保険料の計算には入るため、手取りが少し減ります。</li>
+<li><b>会社の健康保険組合によって保険料率が違います。</b>このツールは協会けんぽの都道府県別料率で計算しています。</li></ul>
+<h2>計算の根拠</h2>
+<p class="note">・<a href="../">トップページの手取り計算</a>と同じ計算式で、ほしい手取りに届く最も低い年収を1,000円単位で探しています。所得税は令和8年分、住民税は令和9年度分(標準税率10%と、均等割4,000円・森林環境税1,000円)、社会保険料は2026年度の協会けんぽ・厚生年金・雇用保険の料率です。<br>
+・月の手取りは、年間の手取りを月給と賞与の割合で分けた平均です。実際の社会保険料は標準報酬月額の等級で決まり、所得税は毎月の源泉徴収と年末調整で精算するため、給与明細とは数千円ずれることがあります。</p>""",
+ """function need(T,o){let y=Math.floor(T/1e4)*1e4;const g=v=>TedoriCalc.calc(Object.assign({},o,{income:v})).tedori;if(T<=0)return 0;while(y<2e8&&g(y)<T)y+=(T>3e7?1e5:1e4);y=Math.max(0,y-(T>3e7?1e5:1e4));while(g(y)<T)y+=1000;return y}
+const base={age:30,pref:"東京都"};
+function run(){const t=Math.min(1e8,(+$("t").value||0)*1e4),k=+$("bn").value,m=$("un").value=="m",o={age:+$("age").value,pref:sel.value,spouse:$("sp").checked,deps:+$("dp").value};
+ const T=m?t*(12+k):t;if(T>1e8){["res","yr","rt","ty","by","sh","tx"].forEach(i=>$(i).textContent="-");$("msg").textContent="年の手取り1億円までの範囲で入力してください。";return}
+ const y=need(T,o),r=TedoriCalc.calc(Object.assign({},o,{income:y})),mo=y/(12+k);
+ $("res").textContent=yen(mo);$("yr").textContent=man(y);$("rt").textContent=y?(r.tedori/y*100).toFixed(1)+"%":"-";$("ty").textContent=man(r.tedori);$("by").textContent=k?man(mo*k):"なし";
+ $("sh").textContent=yen(r.shakai);$("tx").textContent=yen(r.incomeTax+r.jumin);
+ $("msg").textContent=(m?"月の手取り"+man(t):"年の手取り"+man(t))+"に必要な額面です。"+(k?"賞与の手取りは別に年約"+man(r.tedori*k/(12+k))+"あります。":"")+(y>6655556&&y<72e5?"年収665万5,556円を超えると基礎控除が下がるため、この前後は額面を増やしても手取りが増えにくい年収帯です。":"");}
+let h="";[15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,32,35,38,40,45,50,60,70,80,100].forEach(m=>{const a=need(m*12e4,base),b=need(m*16e4,base);h+=`<tr><td>${m}万円</td><td>${yen(a/12)}</td><td>${man(a)}</td><td>${yen(b/16)}</td><td>${man(b)}</td></tr>`});$("tbl").innerHTML=h;
+h="";[200,250,300,350,400,450,500,600,700,800,1000].forEach(m=>{const a=need(m*1e4,base);h+=`<tr><td>${m}万円</td><td>${man(a)}</td><td>${(m*1e6/a).toFixed(1)}%</td></tr>`});$("t2").innerHTML=h;
+h="";[["東京都・30歳・独身",{}],["東京都・45歳・独身(介護保険あり)",{age:45}],["東京都・30歳・配偶者を扶養",{spouse:true}],["佐賀県・30歳・独身(健康保険料率が最も高い)",{pref:"佐賀県"}],["新潟県・30歳・独身(健康保険料率が最も低い)",{pref:"新潟県"}]].forEach(([n,o])=>{h+=`<tr><td>${n}</td>`+[20,25,30,40].map(m=>`<td>${man(need(m*12e4,Object.assign({},base,o)))}</td>`).join("")+"</tr>"});$("t3").innerHTML=h;""",
+ [("手取り20万円に必要な額面は?","月給約24.9万円(年収約298万円)です。東京都・30歳・独身・賞与なしの場合で、手取り率は約80%です。"),
+  ("手取り25万円に必要な額面は?","月給約31.4万円(年収約377万円)です(東京都・30歳・独身・賞与なし)。賞与が月給の4か月分あるなら、月給約31.8万円(年収約509万円)が目安です。"),
+  ("手取り30万円に必要な額面は?","月給約38万円(年収456万円)です(東京都・30歳・独身・賞与なし)。40〜64歳は介護保険料が加わるため、年収約460万円が必要です。"),
+  ("手取り40万円に必要な額面は?","月給約51.6万円(年収約619万円)です(東京都・30歳・独身・賞与なし)。"),
+  ("手取り50万円に必要な額面は?","月給約67.2万円(年収約807万円)です(東京都・30歳・独身・賞与なし)。所得税率が20%の範囲に入るため、手取り率は約74%まで下がります。")])
+
+# 年収665万円の壁
+page("nenshu-665","年収665万円の壁とは?1円超えると手取りが約3.7万円減る理由と計算【2026・2027年分】",
+ "年収665万5,556円を超えると所得税の基礎控除が104万円から67万円に下がり、手取りが減る「665万円の壁」。自分の条件で減る金額と、手取りが元に戻る年収を計算できる無料ツール。iDeCoやふるさと納税で避けられるかも解説。",
+ "年収665万円の壁","超えると減る手取りと、元に戻る年収を計算",
+ "2026年分と2027年分の所得税では、合計所得が489万円(給与だけなら年収665万5,556円)を超えると、基礎控除が104万円から67万円に一度に下がります。残業代や賞与でこの年収をまたぐ人は、額面が増えたのに手取りが減ることがあります。",
+ """<section class="card"><label for="inc">額面の年収(見込み)</label><div class="inc"><input id="inc" type="number" inputmode="decimal" step="0.1" value="668"><b>万円</b></div>"""+common_in+"""
+<label class="chk"><input id="sp" type="checkbox"> 配偶者を扶養している(配偶者控除)</label>
+<div class="row"><div><label for="dp">扶養する家族(16歳以上)</label><select id="dp"><option>0</option><option>1</option><option>2</option></select></div>
+<div><label for="sd">うち19〜22歳</label><select id="sd"><option>0</option><option>1</option><option>2</option></select></div></div>
+<label for="ex">給与以外の所得(副業など。収入−経費)</label><div class="inc"><input id="ex" type="number" inputmode="decimal" value="0"><b>万円</b></div></section>
+<section class="card" aria-live="polite"><div class="big"><small id="cap">壁の手前と比べた手取り</small><strong id="res">-</strong><div class="m" id="sub">-</div></div>
+<div class="grid"><div class="kv"><small>この年収の手取り</small><b id="tn">-</b></div><div class="kv"><small>壁の手前の手取り</small><b id="tw">-</b></div>
+<div class="kv"><small>この年収の合計所得</small><b id="gk">-</b></div><div class="kv"><small>所得税の基礎控除</small><b id="ks">-</b></div>
+<div class="kv"><small>壁になる年収(あなたの場合)</small><b id="wl">-</b></div><div class="kv"><small>手取りが元に戻る年収</small><b id="rc">-</b></div></div>
+<p class="note" id="msg"></p></section>
+<h2>665万円前後の手取り(東京都・30歳・独身)</h2><div style="overflow-x:auto"><table><thead><tr><th>年収</th><th>基礎控除</th><th>所得税</th><th>手取り(年)</th><th>665万円との差</th></tr></thead><tbody id="tbl"></tbody></table></div>
+<h2>家族構成・年齢別の減る金額</h2><div style="overflow-x:auto"><table><thead><tr><th>条件(東京都)</th><th>壁を超えたときに減る手取り</th><th>元に戻る年収</th></tr></thead><tbody id="t2"></tbody></table></div>
+<p class="note">年収665万5,000円と665万6,000円の手取りを比べた金額です。扶養が多いと所得税率が5%の範囲に入るため、減る金額が小さくなることがあります。</p>
+<h2>なぜ665万円で手取りが減るのか</h2>
+<p>会社員の合計所得は「年収 − 給与所得控除」です。年収665万5,556円のときの給与所得控除は約176.6万円で、合計所得がちょうど489万円になります。2026年分の基礎控除は、合計所得489万円以下なら104万円、489万円を超えて655万円以下なら67万円です。差は37万円なので、所得税率10%の人は、復興特別所得税を含めて約3万7,800円の所得税が一度に増えます。</p>
+<div style="overflow-x:auto"><table><thead><tr><th>合計所得</th><th>給与だけの場合の年収</th><th>基礎控除(2026・2027年分)</th></tr></thead><tbody>
+<tr><td>489万円以下</td><td>665万5,556円以下</td><td>104万円</td></tr><tr><td>489万円超655万円以下</td><td>665万5,556円超850万円以下</td><td>67万円</td></tr><tr><td>655万円超2,350万円以下</td><td>850万円超2,545万円以下</td><td>62万円</td></tr></tbody></table></div>
+<p>年収850万円にも同じしくみの段差がありますが、差は5万円なので、増える所得税は約1万円です。住民税の基礎控除は43万円のままなので、住民税に段差はありません。</p>
+<h2>iDeCoやふるさと納税で壁を避けられる?</h2>
+<p>避けられません。基礎控除の金額は、iDeCo・生命保険料控除・医療費控除・ふるさと納税などの所得控除を<b>引く前</b>の「合計所得金額」で決まります。これらを使うと所得税そのものは減りますが、合計所得は変わらないため、基礎控除は67万円のままです。</p>
+<ul style="font-size:15px;line-height:1.8;padding-left:1.2em">
+<li><b>判定に使うのは、その年の1〜12月に支払日が来た給与と賞与の合計です。</b>12月分の残業代が翌年1月に支払われるなら、翌年の年収に入ります。</li>
+<li><b>副業の所得も合計所得に入ります。</b>年収650万円の会社員に副業の所得が20万円あれば、合計所得は496万円となり、壁を超えます。</li>
+<li><b>壁を超えるのを避けるために働き方を変えるかは、超える幅で考えてください。</b>独身・30歳・東京都なら、年収671万円まで増えれば手取りは壁の手前と同じに戻り、その先は増えていきます。</li></ul>
+<h2>計算の根拠</h2>
+<p class="note">・基礎控除額と給与収入の換算(665万5,556円・850万円)、2026年分と2027年分に適用されることは、国税庁「令和8年度税制改正による所得税の基礎控除の見直し等について」のパンフレットによります。給与所得控除が変わる特定支出控除・所得金額調整控除を使う場合は、壁になる年収が変わります。<br>
+・手取りは<a href="../">トップページ</a>と同じ計算(賞与なし・協会けんぽ加入の概算)です。2027年分は社会保険料率が変わるため、金額が少し変わります。</p>""",
+ """const kiso=g=>g<=489e4?104:g<=655e4?67:g<=2350e4?62:g<=2400e4?48:g<=2450e4?32:g<=2500e4?16:0,c=(y,o)=>TedoriCalc.calc(Object.assign({age:30,pref:"東京都"},o,{income:y}));
+// 合計所得が489万円を超えない最大の年収(1,000円単位)と、手取りが壁の手前に戻る年収
+function wall(o){let lo=0,hi=9e6;while(hi-lo>1000){const m=Math.floor((lo+hi)/2e3)*1e3;if(c(m,o).gokei<=489e4)lo=m;else hi=m}return lo}
+function back(w,o){const t=c(w,o).tedori;let y=w+1000;while(y<w+3e6&&c(y,o).tedori<t)y+=1000;return y}
+function run(){const y=(+$("inc").value||0)*1e4,sd=Math.min(+$("sd").value,+$("dp").value),o={age:+$("age").value,pref:sel.value,spouse:$("sp").checked,deps:+$("dp").value-sd,specialDeps:sd,extra:(+$("ex").value||0)*1e4};
+ const r=c(y,o),w=wall(o),a=c(w,o),b=back(w,o),d=r.tedori-a.tedori;
+ $("tn").textContent=yen(r.tedori);$("gk").textContent=man(r.gokei);$("ks").textContent=kiso(r.gokei)+"万円";
+ if(o.extra>489e4){["tw","wl","rc","res"].forEach(i=>$(i).textContent="-");$("sub").textContent="給与以外の所得だけで合計所得が489万円を超えています";$("msg").textContent="";return}
+ $("tw").textContent=yen(a.tedori);$("wl").textContent=o.extra?"約"+man(w):"665万5,556円";$("rc").textContent="約"+man(b);
+ $("res").textContent=y<=w?"壁の手前":(d>=0?"+":"-")+yen(Math.abs(d));
+ $("sub").textContent=y<=w?"あと約"+man(w-y)+"で壁を超えます":d<0?"額面は増えても、手取りは壁の手前より少ない":"壁の手前より手取りが多い";
+ $("msg").textContent="壁を超えた直後の手取りの減少は約"+yen(a.tedori-c(w+1000,o).tedori)+"です。"+(y>w&&d<0?"年収が約"+man(b)+"を超えれば、手取りは壁の手前より多くなります。":"");}
+let h="";const z=c(665e4,{}).tedori;[640,650,660,665,666,668,670,672,675,680,690,700].forEach(v=>{const r=c(v*1e4,{}),d=r.tedori-z;h+=`<tr><td>${v==665||v==666?"<b>"+v+"万円</b>":v+"万円"}</td><td>${kiso(r.gokei)}万円</td><td>${yen(r.incomeTax)}</td><td>${yen(r.tedori)}</td><td>${v==665?"-":(d>=0?"+":"-")+yen(Math.abs(d))}</td></tr>`});$("tbl").innerHTML=h;
+h="";[["独身・30歳",{}],["独身・45歳(介護保険あり)",{age:45}],["配偶者を扶養・30歳",{spouse:true}],["配偶者と16〜18歳の子を扶養・45歳",{age:45,spouse:true,deps:1}],["配偶者と16〜18歳・19〜22歳の子を扶養・50歳",{age:50,spouse:true,deps:1,specialDeps:1}]].forEach(([n,o])=>{const w=wall(o),a=c(w,o).tedori;h+=`<tr><td>${n}</td><td>約${yen(a-c(w+1000,o).tedori)}</td><td>約${man(back(w,o))}</td></tr>`});$("t2").innerHTML=h;""",
+ [("665万円の壁はいつから?","2026年分(令和8年分)の所得税からです。会社員は2026年12月の年末調整で反映されます。国税庁の資料では、2027年分も同じ金額です。2028年分以後は、合計所得132万円を超える人の基礎控除が原則62万円に変わる予定のため、この段差はなくなります。"),
+  ("年末調整のあとに残業代で超えたらどうなる?","12月の給与や賞与を含めて665万5,556円を超えると、その年の基礎控除は67万円になります。会社が年末調整をやり直すか、確定申告で精算します。見込みで書いた基礎控除申告書の金額と違った場合は、早めに会社に伝えてください。"),
+  ("共働きの場合は夫婦の合計で判定する?","いいえ。基礎控除は1人ずつ、本人の合計所得で決まります。夫婦それぞれの年収が665万円以下なら、2人とも104万円の基礎控除を受けられます。")])
+
+# 運営者情報・プライバシーポリシー・404(計算ツールではないページ)
+def plain(slug,title,desc,body,root="../"):
+    url=f"https://tedorilabo.com/{slug}/"
+    html=f"""<!DOCTYPE html>
+<html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}|手取りラボ</title><meta name="description" content="{desc}">
+{'<meta name="robots" content="noindex">' if slug=="404" else f'<link rel="canonical" href="{url}"><meta property="og:title" content="{title}|手取りラボ"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="手取りラボ">'}{PARTS["head"]}<style>{style}</style></head><body>
+<header><div class="wrap"><div class="brand"><a href="{root}" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
+<div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
+<main class="wrap"><h1>{title}</h1>
+{body}
+<p><a href="{root}">← 手取り計算(トップ)へ</a></p>
+<footer>{PARTS["foot"].replace("@R@",root)}</footer></main>{PARTS["tail"]}</body></html>"""
+    if slug=="404": out="../404.html"
+    else: os.makedirs(f"../{slug}",exist_ok=True);out=f"../{slug}/index.html"
+    open(out,"w",encoding="utf-8").write(html)
+
+plain("about","運営者情報・計算の方針","手取りラボの運営者情報、計算に使っている公的資料、更新の時期、広告の扱い、訂正の記録をまとめたページです。",
+f"""<p class="lead"><span class="badge">更新 {DAY("about")}</span></p>
+<h2>このサイトについて</h2>
+<p>手取りラボ(https://tedorilabo.com/)は、給料・年金・退職金・副業などの「手元に残る金額」を、自分の条件で計算できる無料ツールのサイトです。個人が運営しています。</p>
+<h2>計算の方針</h2>
+<ul style="font-size:15px;line-height:1.8;padding-left:1.2em">
+<li>税率・控除額・保険料率は、国税庁・財務省・総務省・厚生労働省・日本年金機構・協会けんぽ・自治体などの公的資料で確認した数字だけを使います。確認できない数字は載せません。</li>
+<li>各ページの「計算の根拠」に、使った資料の名前と前提を書いています。</li>
+<li>結果は概算です。社会保険料は標準報酬月額の等級表ではなく月額から計算しているため、実際の給与明細とは差が出ます。</li>
+<li>税理士・社会保険労務士など専門家の監修は受けていません。個別の判断は、税務署・自治体・勤務先・専門家に確認してください。</li></ul>
+<h2>更新の時期</h2>
+<div style="overflow-x:auto"><table><thead><tr><th>時期</th><th>更新する内容</th></tr></thead><tbody>
+<tr><td>3月</td><td>協会けんぽの健康保険料率・介護保険料率</td></tr><tr><td>4月</td><td>雇用保険料率、子ども・子育て支援金率</td></tr><tr><td>8月</td><td>失業保険(基本手当)の上限額・下限額</td></tr><tr><td>12月〜1月</td><td>税制改正、所得税・住民税の控除額</td></tr></tbody></table></div>
+<h2>広告について</h2>
+<p>アフィリエイト広告(A8.net)を利用しています。広告には「PR」と表示します。広告から申し込みがあると、サイトに報酬が支払われることがあります。計算結果や説明の内容が、広告によって変わることはありません。</p>
+<h2>訂正の記録</h2>
+<ul style="font-size:15px;line-height:1.8;padding-left:1.2em">
+<li>2026年12月22日:トップページの手取り計算で「うち19〜22歳の家族」を選ぶと、同じ人の扶養控除を二重に数え、税金が少なく表示される誤りを直しました。</li>
+<li>2026年12月22日:年収850万円を超え、23歳未満の家族を扶養している場合の「所得金額調整控除」を計算に入れました。</li>
+<li>2026年12月22日:「年収アップの手取り」のページで「通常の昇給で手取りが減ることはない」としていた説明を直し、年収665万円の壁の説明を加えました。</li>
+<li>2026年12月22日:住民税の均等割の説明を「均等割4,000円と森林環境税1,000円の合計5,000円」に直しました(計算額は変わりません)。</li></ul>""")
+
+plain("privacy","プライバシーポリシー","手取りラボのプライバシーポリシー。入力した金額の扱い、アクセス解析(Googleアナリティクス)とCookie、アフィリエイト広告、免責事項について説明します。",
+f"""<p class="lead"><span class="badge">更新 {DAY("privacy")}</span></p>
+<h2>計算ツールに入力した内容</h2>
+<p>年収・年齢・家族構成など、計算ツールに入力した内容は、お使いのブラウザの中だけで計算に使います。サーバーへの送信や保存はしません。</p>
+<h2>アクセス解析</h2>
+<p>サイトの利用状況を知るために、Google LLCの「Googleアナリティクス」を使っています。Googleアナリティクスは、Cookieを使って、見たページ・参照元・おおよその地域・端末の種類などの情報を集めます。広告のリンクが押されたこと、計算ツールが使われたことも、回数として記録します(入力した金額は含みません)。これらの情報から個人を特定することはしません。</p>
+<p>集められた情報の扱いは<a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="nofollow">Googleのポリシーと規約</a>をご覧ください。計測を止めたい場合は、ブラウザの設定でCookieを無効にするか、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="nofollow">Googleアナリティクス オプトアウト アドオン</a>を使ってください。</p>
+<h2>アフィリエイト広告</h2>
+<p>アフィリエイトサービス「A8.net」の広告を掲載しています。広告のリンクを押すと、申し込みがどのサイトを経由したかを確認するために、A8.netや広告主がCookieなどを使うことがあります。広告主のサイトで入力した個人情報を、当サイトが受け取ることはありません。</p>
+<h2>免責事項</h2>
+<p>計算結果と説明は、公的資料をもとにした概算・一般的な情報で、税務・法律・投資の助言ではありません。法改正や個別の事情によって、実際の金額と異なることがあります。計算結果を使ったことで生じた損害について、当サイトは責任を負いません。リンク先のサイトの内容についても同じです。</p>
+<h2>改定</h2>
+<p>内容を変えたときは、このページの更新日を直します。</p>""")
+
+plain("404","ページが見つかりません","",
+"""<p>お探しのページは移動したか、なくなった可能性があります。計算ツールは下から選べます。</p>
+<div class="grid">"""+"".join(f'<a class="kv" href="/{k+"/" if k else ""}" style="text-decoration:none;color:inherit"><small>{v[0]}</small><b>{v[1]}</b></a>' for k,v in TOOLS.items())+"</div>",root="/")
+
+# 早見表などスクリプトで作る部分を、初期値の計算結果でHTMLに焼き込む(検索エンジンやスクリプトが動く前でも読めるように)
+subprocess.run(["node","prerender.js"],check=True)
