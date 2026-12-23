@@ -9,7 +9,7 @@ const src = fs.readFileSync(path.join(__dirname, "render.js"), "utf8").replace(/
   const { D, paint, setCtx } = await (0, eval)(src);
   fs.mkdirSync(out, { recursive: true });
   const cv = createCanvas(1080, 1920), c = cv.getContext("2d"); setCtx(c);
-  const ts = [0, 0.8, 1.8, 3, 3.8, 5, 6.5, D - 0.1], sh = createCanvas(270 * ts.length, 480), s = sh.getContext("2d");
+  const ts = [0, 1.5, 3, 3.8, 5, 6.5, D - 0.1], sh = createCanvas(270 * ts.length, 480), s = sh.getContext("2d");
   ts.forEach((t, i) => { paint(t); if (!i) fs.writeFileSync(path.join(out, id + "_first.png"), cv.toBuffer("image/png")); s.drawImage(cv, i * 270, 0, 268, 480); });
   fs.writeFileSync(path.join(out, id + "_sheet.png"), sh.toBuffer("image/png"));
   if (mp4) {

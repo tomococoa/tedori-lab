@@ -16,13 +16,13 @@ if (cmd === "add") {
   console.log("動画 " + rows.length + "本 再生 " + t[0] + " いいね " + t[1] + " コメント " + t[2] + (miss.length ? "\n【要確認】公開されていない日: " + miss.join(", ") : ""));
 } else {
   const { TOPICS, spec } = require("./topics.js"), ks = Object.keys(st.days).sort(), now = ks[ks.length - 1];
-  // 旧型は 2026-12-26 までの予約分(差し替えた回は posted.json の v:2 で見分ける)
-  const fmt = (p) => { if (!(p.v >= 2) && p.date <= "2026-12-26") return "旧型"; try { return spec(p.id).fmt; } catch (e) { return "?"; } };
+  // posted.json の v で作りを分ける: なし=旧型 / 2=暗い画面の3つの型(12/24〜27) / 3=明るい画面と早見表(12/28〜)
+  const fmt = (p) => { if (!(p.v >= 2)) return "旧型"; try { return "v" + p.v + " " + spec(p.id).fmt; } catch (e) { return "v" + p.v + " ?"; } };
   const rows = posted.filter((p) => st.days[now][p.date]).map((p) => {
     const lim = new Date(Date.parse(p.date) + 3 * 864e5).toISOString().slice(0, 10), at = ks.find((k) => k >= lim && st.days[k][p.date]);
     return { id: p.id, d: p.date, f: fmt(p), at, r: at && st.days[at][p.date] };
   });
   const ok = rows.filter((r) => r.r); console.log("最新の記録 " + now + " / 投稿3日後以降の最初の記録で比べる");
-  for (const f of [...new Set(ok.map((r) => r.f))]) { const g = ok.filter((r) => r.f === f), v = g.reduce((a, r) => a + r.r[0], 0), e = g.reduce((a, r) => a + r.r[1] + r.r[2], 0); console.log(f + ": " + g.length + "本 再生の中央値 " + med(g.map((r) => r.r[0])) + " 反応率 " + (v ? (e / v * 100).toFixed(2) : 0) + "%"); }
+  for (const f of [...new Set(ok.flatMap((r) => (r.f === "旧型" ? [r.f] : [r.f.slice(0, 2), r.f])))].sort()) { const g = ok.filter((r) => (f.length === 2 && f !== "旧型" ? r.f.startsWith(f) : r.f === f)), v = g.reduce((a, r) => a + r.r[0], 0), e = g.reduce((a, r) => a + r.r[1] + r.r[2], 0); console.log((f.length === 2 && f !== "旧型" ? f + " 全体" : f) + ": " + g.length + "本 再生の中央値 " + med(g.map((r) => r.r[0])) + " 反応率 " + (v ? (e / v * 100).toFixed(2) : 0) + "%"); }
   for (const r of ok.sort((a, b) => b.r[0] - a.r[0])) console.log("  " + r.r[0] + "回 " + r.d + " " + r.id + " [" + r.f + "] いいね" + r.r[1] + " コメント" + r.r[2]);
 }
