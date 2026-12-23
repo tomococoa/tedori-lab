@@ -4,28 +4,12 @@ PAGES=json.load(open("pages/pages.json",encoding="utf-8"))
 DAY=lambda slug:PAGES[slug].replace("-","/")
 # 全ページ共通の head(アイコン・OGP画像)・フッター・末尾スクリプト。トップ(template.html)にも build.js から同じ部品が入る
 PARTS=json.loads(subprocess.run(["node","-e","console.log(JSON.stringify(require('./parts.js')))"],capture_output=True,text=True,check=True,encoding="utf-8").stdout)
-src=open("../index.html",encoding="utf-8").read()
-style=src.split("<style>")[1].split("</style>")[0]
-# 「あわせて読みたい」(関連ツール)。新しいページを作ったら TOOLS と RELATED に1行ずつ足す。
-TOOLS={
- "":("年収を入れるだけ","年収から手取り計算"),
- "furusato":("家族構成別","ふるさと納税の上限"),
- "genzei-2026":("2025年と比較","2026年の減税額"),
- "nenshu-up":("転職・昇給前に","年収アップ時の手取り"),
- "gesshu":("毎月の給料から","月収から手取り計算"),
- "shitsugyo":("退職・転職のときに","失業保険の金額"),
- "nisa":("積立額と利回りから","新NISAシミュレーター"),
- "nenshu-kabe":("パート・扶養の人に","年収の壁と手取り"),
- "taishokukin":("勤続年数から","退職金の手取り"),
- "fukugyo":("20万円ルールも確認","副業の税金"),
- "iryohi":("確定申告で戻るお金","医療費控除の還付額"),
- "nenkin":("65歳からの","年金の手取り"),
- "jutaku-loan":("2026年入居の","住宅ローン控除の控除額"),
- "nenshu-400":("内訳・家族別・地域別","年収400万の手取り"),
- "nenshu-500":("内訳・家族別・地域別","年収500万の手取り"),
- "gyakusan":("ほしい手取りから","手取りから額面を逆算"),
- "nenshu-665":("1円超えると手取りが減る","年収665万円の壁"),
-}
+style=PARTS["style"]
+def finish(html,slug,root="../"):
+    """部品の @R@ をサイトのルートへの相対パスに、ヘッダーの今のページに aria-current を付ける"""
+    html=html.replace(f' data-s="{slug}"',' aria-current="page"')
+    return re.sub(r' data-s="[^"]*"',"",html).replace("@R@",root)
+# 「あわせて読みたい」(関連ツール)。新しいページを作ったら ../tools.json に1行(アイコン・短い説明・名前)、RELATED に1行足す。
 RELATED={
  "furusato":["genzei-2026","jutaku-loan","iryohi",""],
  "genzei-2026":["furusato","nenshu-665","nenshu-kabe",""],
@@ -46,11 +30,22 @@ RELATED={
 }
 def related(slug):
     rel=RELATED.get(slug) or [x for x in ["","furusato","fukugyo","nenshu-up"] if x!=slug][:3]
-    items="".join(f'<a class="kv" href="../{x+"/" if x else ""}" style="text-decoration:none;color:inherit"><small>{TOOLS[x][0]}</small><b>{TOOLS[x][1]}</b></a>' for x in rel)
-    return f'<!--RELATED--><h2>あわせて読みたい</h2>\n<div class="grid">{items}</div><!--/RELATED-->'
-AD_KAKUTEI=open("kakutei_ads.html",encoding="utf-8").read().strip()
+    return f'<!--RELATED--><h2>あわせて読みたい</h2>\n<div class="tools">{"".join(PARTS["cards"][x] for x in rel)}</div><!--/RELATED-->'
+# 計算結果のすぐ下に置くもの。広告は、A8の「広告掲載URL管理」に登録したページだけに置く。ほかのページはサイト内の案内(promo)
+AFTER_CALC={"furusato":PARTS["adFurusato"],"fukugyo":PARTS["adFukugyo"],"iryohi":PARTS["adIryohi"]}
+SBAR={"furusato":PARTS["sbarFurusato"],"fukugyo":PARTS["sbarFukugyo"]}
+def layout(slug,body):
+    """本文の先頭2つの <section class="card">(入力・結果)を横並びにし、広告か案内を挟んで、残りの本文を返す"""
+    m=re.match(r'\s*(<section class="card">.*?</section>)\s*(<section class="card[^"]*" aria-live="polite">.*?</section>)(.*)$',body,re.S)
+    if not m: raise SystemExit(f"{slug}: 本文は 入力・結果 の2つの <section class=\"card\"> から始めてください")
+    a,b,rest=m.groups()
+    step=lambda n,t:f'<p class="step"><i>{n}</i>{t}</p>'
+    a=a.replace('<section class="card">','<section class="card" aria-label="入力">'+step(1,"条件を入れる"),1)
+    b=re.sub(r'(<section[^>]*>)',lambda x:x.group(1)+step(2,"結果を見る"),b,count=1)
+    return f'<div class="calc">\n{a}\n{b}\n</div>\n{AFTER_CALC.get(slug) or PARTS["promo"]}',rest.strip()
+TW=lambda t:t.replace('<div style="overflow-x:auto">','<div class="tw">')
 def page(slug,title,desc,h1,sub,lead,body,script,faq):
-    body=body.replace("@AD_KAKUTEI@",AD_KAKUTEI)
+    top,rest=layout(slug,TW(body).replace("@AD_KAKUTEI@",PARTS["adKakuteiSlim"]).replace("@AD_FURUSATO@",PARTS["adFurusatoSlim"]))
     faqh="".join(f"<details><summary>{q}</summary><p>{a}</p></details>" for q,a in faq)
     url=f"https://tedorilabo.com/{slug}/"
     strip=lambda t:re.sub(r"<[^>]+>","",t)
@@ -65,22 +60,27 @@ def page(slug,title,desc,h1,sub,lead,body,script,faq):
 <html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}|手取りラボ</title><meta name="description" content="{desc}">
 <link rel="canonical" href="https://tedorilabo.com/{slug}/">{ogh}{ldh}<style>{style}</style></head><body>
-<header><div class="wrap"><div class="brand"><a href="../" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
-<div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
-<main class="wrap"><h1>{h1}<br><small style="font-size:15px;color:var(--sub)">{sub}</small></h1><p class="lead">{lead} <span class="badge">更新 {DAY(slug)}</span></p>
-{body}
+{PARTS["header"]}
+<main><div class="hero sub"><div class="wrap hero-in"><p class="crumb"><a href="../">手取りラボ</a> › {PARTS["groups"][slug]}</p><h1>{h1} <small>{sub}</small></h1><div class="mark">{PARTS["icons"][slug]}</div>
+<p class="lead">{lead} <span class="badge">更新 {DAY(slug)}</span></p></div></div>
+<div class="wrap body">
+{top}
+<div class="cols"><div class="main">
+{rest}
 <h2>よくある質問</h2>{faqh}
 <details><summary>入力内容は送信される?</summary><p>送信されません。計算はすべてお使いのブラウザの中で行います。</p></details>
-{related(slug)}
-<p><a href="../">← 手取り計算(トップ)へ</a></p>
-<footer><p>本ツールは概算であり、税務上の助言ではありません。正確な金額は税務署・お住まいの自治体・勤務先にご確認ください。</p>{PARTS["foot"].replace("@R@","../")}</footer>
-</main><script src="../calc.js"></script><script>
+<p class="note">本ツールは概算であり、税務上の助言ではありません。正確な金額は税務署・お住まいの自治体・勤務先にご確認ください。</p>
+<p class="back"><a href="../">← 手取り計算(トップ)へ</a></p>
+</div><div class="side">{related(slug)}</div></div>
+</div></main>
+{PARTS["footer"]}{SBAR.get(slug,"")}
+<script src="../calc.js"></script><script>
 (function(){{const $=id=>document.getElementById(id),yen=v=>Math.round(v).toLocaleString("ja-JP")+"円",man=v=>(v/10000).toFixed(1).replace(/\\.0$/,"")+"万円";
 const sel=$("pref");if(sel)Object.keys(TedoriCalc.KENPO).forEach(p=>{{const o=document.createElement("option");o.textContent=p;if(p==="東京都")o.selected=true;sel.appendChild(o)}});
 {script}
 document.querySelectorAll("input,select").forEach(e=>e.addEventListener("input",run));run();}})();
 </script>{PARTS["tail"]}</body></html>'''
-    os.makedirs(f"../{slug}",exist_ok=True);open(f"../{slug}/index.html","w",encoding="utf-8").write(html)
+    os.makedirs(f"../{slug}",exist_ok=True);open(f"../{slug}/index.html","w",encoding="utf-8").write(finish(html,slug))
 
 common_in='''<div class="row"><div><label for="age">年齢</label><input id="age" type="number" inputmode="numeric" value="30"></div>
 <div><label for="pref">勤務地</label><select id="pref"></select></div></div>'''
@@ -97,12 +97,14 @@ page("furusato","ふるさと納税の上限額シミュレーター 2026年分|
 <label class="chk" id="c23w" hidden><input id="c23" type="checkbox"> 23歳未満の子を扶養している(15歳以下も含む。年収850万円超の人の「所得金額調整控除」に使います)</label></section>
 <section class="card furu" aria-live="polite"><div class="big"><small>控除上限額の目安</small><strong id="res">-</strong><div class="m">住民税の所得割 <b id="sw">-</b>/所得税率 <b id="mr">-</b></div></div>
 <p class="note" id="ov" style="color:var(--warn)" hidden></p>
-<p class="note">住宅ローン控除・医療費控除・iDeCoなどがある方は上限が下がります。1〜2割ほど余裕をもって寄付するのがおすすめです。15歳以下の子は扶養控除の対象外のため、年収850万円以下なら上限には影響しません。</p>'''+open('furusato_ads.html',encoding='utf-8').read()+'''</section>
-<h2>年収別・家族構成別の上限早見表(東京都・30歳)</h2><div style="overflow-x:auto"><table><thead><tr><th>年収</th><th>独身・共働き</th><th>夫婦(配偶者扶養)</th><th>夫婦+高校生</th><th>夫婦+大学生</th></tr></thead><tbody id="tbl"></tbody></table></div>''',
+<p class="note">住宅ローン控除・医療費控除・iDeCoなどがある方は上限が下がります。1〜2割ほど余裕をもって寄付するのがおすすめです。15歳以下の子は扶養控除の対象外のため、年収850万円以下なら上限には影響しません。</p></section>
+<h2>年収別・家族構成別の上限早見表(東京都・30歳)</h2><div style="overflow-x:auto"><table><thead><tr><th>年収</th><th>独身・共働き</th><th>夫婦(配偶者扶養)</th><th>夫婦+高校生</th><th>夫婦+大学生</th></tr></thead><tbody id="tbl"></tbody></table></div>
+@AD_FURUSATO@''',
  '''const c=o=>TedoriCalc.calc(Object.assign({age:+$("age").value,pref:sel.value},o));
 function run(){const sd=Math.min(+$("sd").value,+$("dp").value),y=(+$("inc").value||0)*1e4,r=c({income:y,spouse:$("sp").checked,deps:+$("dp").value-sd,specialDeps:sd,child23:$("c23").checked});
 $("c23w").hidden=y<=85e5;$("ov").hidden=r.furusatoOver<500;$("ov").textContent=r.furusatoOver<500?"":"所得税率の境目に近い年収です。上限まで寄付して確定申告すると、自己負担が2,000円より約"+(Math.round(r.furusatoOver/100)*100).toLocaleString("ja-JP")+"円多くなる見込みです(ワンストップ特例なら増えません)。";
-$("res").textContent=r.furusato?"約"+r.furusato.toLocaleString("ja-JP")+"円":"ほぼメリットなし";$("sw").textContent=yen(r.shotokuwari);$("mr").textContent=(r.marginal*100)+"%";}
+$("res").textContent=r.furusato?"約"+r.furusato.toLocaleString("ja-JP")+"円":"ほぼメリットなし";$("sw").textContent=yen(r.shotokuwari);$("mr").textContent=(r.marginal*100)+"%";
+const lim=$("adlim");if(lim)lim.innerHTML=r.furusato?`上限の目安は<em>約${r.furusato.toLocaleString("ja-JP")}円</em>。この範囲で寄付先をさがせます`:"この年収では控除がほとんどなく、寄付の大半が自己負担になります";}
 let h="";for(let y=300;y<=1500;y+=(y<1000?100:250)){const g=o=>{const r=TedoriCalc.calc(Object.assign({income:y*1e4,age:30,pref:"東京都"},o));return r.furusato?r.furusato.toLocaleString("ja-JP")+"円":"-"};
 h+=`<tr><td>${y}万円</td><td>${g({})}</td><td>${g({spouse:true})}</td><td>${g({spouse:true,deps:1,child23:true})}</td><td>${g({spouse:true,specialDeps:1})}</td></tr>`}$("tbl").innerHTML=h;''',
  [("2025年より上限が下がったのはなぜ?","2026年分は所得税の基礎控除が最大104万円に上がり、所得税率の区分が10%から5%に下がる人がいます。税率が下がると、住民税から引かれる「特例控除」の割合が上がるぶん、上限額(住民税の所得割の20%までで決まる額)は下がります。独身・年収500万円では約6万1,000円から約5万7,000円になります。"),
@@ -360,6 +362,7 @@ page("fukugyo","副業の税金はいくら?20万・50万・60万・100万円の
 function run(){const y=(+$("inc").value||0)*1e4,rv=(+$("sr").value||0)*1e4,ex=(+$("ex").value||0)*1e4,s=Math.max(0,rv-ex),r=df(y,s,+$("age").value,sel.value),t=r.i+r.j;
  $("res").textContent=yen(t);$("net").textContent=yen(rv-ex-t);$("rt").textContent=s?(t/s*100).toFixed(1)+"%":"-";
  $("so").textContent=yen(s);$("mr").textContent=(r.b.marginal*100)+"%";$("it").textContent=yen(r.i);$("jm").textContent=yen(r.j);
+ const lim=$("adlim");if(lim)lim.innerHTML=s>200000?"この副業は<em>確定申告が必要</em>。会計ソフトで準備できます":"副業の確定申告は、会計ソフトで準備できます";
  $("judge").textContent=s>200000?"副業の所得が20万円を超えるため、所得税の確定申告が必要です(翌年2月16日〜3月15日が原則の期間)。確定申告をすれば、住民税の申告は別にしなくてかまいません。":s>0?"副業の所得が20万円以下のため、ほかに申告する理由がなければ所得税の確定申告は不要です。ただし住民税には20万円ルールがないため、お住まいの市区町村に住民税の申告が必要です。医療費控除やふるさと納税(6自治体以上)などで確定申告をする場合は、副業の所得も含めて申告します。":"副業の所得がない(収入が経費以下)の場合、増える税金はありません。";}
 let h="";[300,400,500,600,800,1000].forEach(y=>{h+=`<tr><td>${y}万円</td>`+[10,20,30,50,60,80,100,200].map(s=>{const r=df(y*1e4,s*1e4,30,"東京都");return `<td>${yen(r.i+r.j)}</td>`}).join("")+"</tr>"});$("tbl").innerHTML=h;
 h="";[300,400,500,600,700,800,1000].forEach(y=>{const r=df(y*1e4,6e5,30,"東京都");h+=`<tr><td>${y}万円</td><td>${yen(r.i)}</td><td>${yen(r.j)}</td><td>${yen(6e5-r.i-r.j)}</td></tr>`});$("t60").innerHTML=h;''',
@@ -745,15 +748,16 @@ def plain(slug,title,desc,body,root="../"):
 <html lang="ja"><head><script async src="https://www.googletagmanager.com/gtag/js?id=G-VL9S5NE377"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){{dataLayer.push(arguments);}}gtag('js',new Date());gtag('config','G-VL9S5NE377');</script><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}|手取りラボ</title><meta name="description" content="{desc}">
 {'<meta name="robots" content="noindex">' if slug=="404" else f'<link rel="canonical" href="{url}"><meta property="og:title" content="{title}|手取りラボ"><meta property="og:url" content="{url}"><meta property="og:type" content="website"><meta property="og:site_name" content="手取りラボ">'}{PARTS["head"]}<style>{style}</style></head><body>
-<header><div class="wrap"><div class="brand"><a href="{root}" style="color:inherit;text-decoration:none">💴 手取り<span>ラボ</span></a></div>
-<div class="pr">※当サイトはアフィリエイト広告(PR)を利用しています。計算結果は広告の有無に関係なく同じロジックで表示します。</div></div></header>
-<main class="wrap"><h1>{title}</h1>
-{body}
-<p><a href="{root}">← 手取り計算(トップ)へ</a></p>
-<footer>{PARTS["foot"].replace("@R@",root)}</footer></main>{PARTS["tail"]}</body></html>"""
+{PARTS["header"]}
+<main><div class="hero sub flat"><div class="wrap"><h1>{title}</h1></div></div>
+<div class="wrap body flat">
+{TW(body)}
+<p class="back"><a href="{root}">← 手取り計算(トップ)へ</a></p>
+</div></main>
+{PARTS["footer"]}{PARTS["tail"]}</body></html>"""
     if slug=="404": out="../404.html"
     else: os.makedirs(f"../{slug}",exist_ok=True);out=f"../{slug}/index.html"
-    open(out,"w",encoding="utf-8").write(html)
+    open(out,"w",encoding="utf-8").write(finish(html,slug,root))
 
 plain("about","運営者情報・計算の方針","手取りラボの運営者情報、計算に使っている公的資料、更新の時期、広告の扱い、訂正の記録をまとめたページです。",
 f"""<p class="lead"><span class="badge">更新 {DAY("about")}</span></p>
@@ -784,7 +788,7 @@ f"""<p class="lead"><span class="badge">更新 {DAY("privacy")}</span></p>
 <h2>計算ツールに入力した内容</h2>
 <p>年収・年齢・家族構成など、計算ツールに入力した内容は、お使いのブラウザの中だけで計算に使います。サーバーへの送信や保存はしません。</p>
 <h2>アクセス解析</h2>
-<p>サイトの利用状況を知るために、Google LLCの「Googleアナリティクス」を使っています。Googleアナリティクスは、Cookieを使って、見たページ・参照元・おおよその地域・端末の種類などの情報を集めます。広告のリンクが押されたこと、計算ツールが使われたことも、回数として記録します(入力した金額は含みません)。これらの情報から個人を特定することはしません。</p>
+<p>サイトの利用状況を知るために、Google LLCの「Googleアナリティクス」を使っています。Googleアナリティクスは、Cookieを使って、見たページ・参照元・おおよその地域・端末の種類などの情報を集めます。広告やサイト内の案内のリンクが押されたこと、計算ツールが使われたことも、回数として記録します(入力した金額は含みません)。これらの情報から個人を特定することはしません。</p>
 <p>集められた情報の扱いは<a href="https://policies.google.com/technologies/partner-sites?hl=ja" rel="nofollow">Googleのポリシーと規約</a>をご覧ください。計測を止めたい場合は、ブラウザの設定でCookieを無効にするか、<a href="https://tools.google.com/dlpage/gaoptout?hl=ja" rel="nofollow">Googleアナリティクス オプトアウト アドオン</a>を使ってください。</p>
 <h2>アフィリエイト広告</h2>
 <p>アフィリエイトサービス「A8.net」の広告を掲載しています。広告のリンクを押すと、申し込みがどのサイトを経由したかを確認するために、A8.netや広告主がCookieなどを使うことがあります。広告主のサイトで入力した個人情報を、当サイトが受け取ることはありません。</p>
@@ -797,7 +801,7 @@ f"""<p class="lead"><span class="badge">更新 {DAY("privacy")}</span></p>
 
 plain("404","ページが見つかりません","",
 """<p>お探しのページは移動したか、なくなった可能性があります。計算ツールは下から選べます。</p>
-<div class="grid">"""+"".join(f'<a class="kv" href="/{k+"/" if k else ""}" style="text-decoration:none;color:inherit"><small>{v[0]}</small><b>{v[1]}</b></a>' for k,v in TOOLS.items())+"</div>",root="/")
+<div class="wide">"""+PARTS["toolsAll"]+"</div>",root="/")
 
 # 早見表などスクリプトで作る部分を、初期値の計算結果でHTMLに焼き込む(検索エンジンやスクリプトが動く前でも読めるように)
 subprocess.run(["node","prerender.js"],check=True)

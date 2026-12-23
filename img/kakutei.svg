@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 230" fill="none">
+<path d="M24 118C18 62 68 24 138 24s120 38 118 96c-2 54-48 86-116 86S30 174 24 118Z" fill="#dcebff"/>
+<circle cx="42" cy="58" r="5" fill="#ffc94d"/><path d="M240 44v14M233 51h14" stroke="#4c8ee8" stroke-width="4" stroke-linecap="round"/>
+<ellipse cx="140" cy="206" rx="100" ry="8" fill="#17324d" opacity=".14"/>
+<rect x="50" y="62" width="180" height="122" rx="12" fill="#17324d"/><rect x="59" y="71" width="162" height="104" rx="5" fill="#fff"/><path d="M34 184h212l-8 14a8 8 0 0 1-7 4H49a8 8 0 0 1-7-4Z" fill="#9fb3c9"/><rect x="118" y="184" width="44" height="6" rx="3" fill="#7d94ad"/>
+<rect x="59" y="71" width="162" height="16" fill="#eaf2fb"/><circle cx="68" cy="79" r="3" fill="#ef6b57"/><circle cx="78" cy="79" r="3" fill="#ffc94d"/><circle cx="88" cy="79" r="3" fill="#48b98a"/>
+<rect x="70" y="98" width="44" height="7" rx="3.5" fill="#4c8ee8"/><rect x="70" y="114" width="60" height="6" rx="3" fill="#d5deea"/><rect x="70" y="127" width="52" height="6" rx="3" fill="#d5deea"/><rect x="70" y="140" width="58" height="6" rx="3" fill="#d5deea"/>
+<path d="M76 166v-10M88 166v-16M100 166v-8M112 166v-20" stroke="#48b98a" stroke-width="7" stroke-linecap="round"/>
+<g transform="rotate(5 180 120)"><path d="M146 44h62l20 20v92a7 7 0 0 1-7 7h-75a7 7 0 0 1-7-7V51a7 7 0 0 1 7-7Z" fill="#fff" stroke="#c8d6e6" stroke-width="2.5"/><path d="M208 44v14a6 6 0 0 0 6 6h14Z" fill="#c8d6e6"/><rect x="152" y="62" width="44" height="8" rx="4" fill="#0f7b5f"/><rect x="152" y="80" width="62" height="6" rx="3" fill="#d5deea"/><rect x="152" y="93" width="62" height="6" rx="3" fill="#d5deea"/><rect x="152" y="106" width="42" height="6" rx="3" fill="#d5deea"/><circle cx="200" cy="138" r="20" fill="#ff7a45"/><path d="m191 138 7 7 12-13" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>
+<g><path d="M28 128c6 4 32 4 40 0v66l-7-5-7 5-6-5-7 5-6-5-7 5Z" fill="#fffdf6" stroke="#e0d6bd" stroke-width="2"/><path d="M36 142h24M36 152h24M36 162h15" stroke="#c9b98f" stroke-width="3.5" stroke-linecap="round"/></g>
+</svg>
