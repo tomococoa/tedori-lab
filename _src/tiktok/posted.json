@@ -20,5 +20,6 @@
  {"id":"43_cut_month30","date":"2026-12-26","time":"20:40","music":true,"song":"Future","v":2},
  {"id":"41_furusato_bars","date":"2026-12-27","time":"20:40","music":true,"song":"Storm's Crest","v":2},
  {"id":"60_table_month","date":"2026-12-28","time":"20:40","music":true,"song":"Digital Horizon","v":3},
- {"id":"61_table_reverse","date":"2026-12-29","time":"20:40","music":true,"song":"Quick Slice","v":3}
+ {"id":"61_table_reverse","date":"2026-12-29","time":"20:40","music":true,"song":"Quick Slice","v":3},
+ {"id":"62_table_furusato","date":"2026-12-30","time":"20:40","music":true,"song":"Sunrise","v":3}
 ]
