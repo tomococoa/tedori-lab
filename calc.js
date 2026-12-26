@@ -153,6 +153,6 @@
              shotokuwari, kintowari, jumin, tedori, monthly: Math.round(tedori / 12), marginal: rate, furusato, furusatoOver, chosei850 };
   }
 
-  const api = { calc, KENPO };
+  const api = { calc, KENPO, KAIGO, SHIEN, KOSEI };
   if (typeof module !== "undefined") module.exports = api; else root.TedoriCalc = api;
 })(this);

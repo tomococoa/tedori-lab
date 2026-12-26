@@ -16,6 +16,7 @@
  {"group":"副業・退職・老後","color":"b","items":[
   {"slug":"fukugyo","icon":"laptop","small":"20万円ルールも確認","name":"副業の税金"},
   {"slug":"shitsugyo","icon":"bag","small":"退職・転職のときに","name":"失業保険の金額"},
+  {"slug":"shobyo-teate","icon":"medical","small":"病気・出産で休んだとき","name":"傷病手当金・出産手当金"},
   {"slug":"taishokukin","icon":"coins","small":"勤続年数から","name":"退職金の手取り"},
   {"slug":"nenkin","icon":"pension","small":"65歳からの","name":"年金の手取り"},
   {"slug":"nisa","icon":"sprout","small":"積立額と利回りから","name":"新NISAシミュレーター"}]}
