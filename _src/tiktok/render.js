@@ -7,7 +7,7 @@
 (async function (S) {
   const W = 1080, H = 1920, L = 80, R = 960, CW = R - L, M = (L + R) / 2;
   const C = { card: "#ffffff", ln: "#4a2c17", fg: "#24160c", sub: "#6b5744", r: "#dc1f2e", y: "#ffd43b", pale: "#fff1a8", g: "#16a34a", p: ["#ef4444", "#f59e0b", "#8b5cf6", "#3b82f6", "#ec4899"] };
-  const F = '"Yu Gothic UI","Yu Gothic","YuGothic","Meiryo","IPAPGothic",sans-serif', URLT = "tedorilabo.com";
+  const F = '"Yu Gothic UI","Yu Gothic","YuGothic","Meiryo","IPAPGothic",sans-serif', URLT = "tedorilabo.com/t";
   const cl = (v) => Math.max(0, Math.min(1, v)), ease = (v) => 1 - Math.pow(1 - cl(v), 3);
   const back = (v) => { v = cl(v) - 1; return 1 + 2.7 * v * v * v + 1.7 * v * v; };
   let x; const D0 = 8.5;
