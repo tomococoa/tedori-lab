@@ -65,7 +65,7 @@
 - **TikTokからサイトに来た数**(2027-01-04 から): 内蔵ブラウザの自分のタブで Googleアナリティクスの「トラフィック獲得」を開く(読むだけ。レポートの保存・設定変更はしない。メール配信のダイアログが出ても何も押さず、ページを開き直す。ログイン画面なら飛ばして報告に書く)。
   `https://analytics.google.com/analytics/web/#/a419561302p568533187/reports/explorer?r=lifecycle-traffic-acquisition-v2&params=_u.date00%3D<始まり8桁>%26_u.date01%3D<終わり8桁>%26_r.explorerCard..seldim%3D%5B%22sessionSourceMedium%22%5D%26_r.explorerCard..filterTerm%3Dtiktok`
   始まり=前回記録した終わりの翌日(初回は 20270102)、終わり=昨日。「tiktok / social」の行の「セッション」を `node _src/tiktok/stats.js site <始まり YYYY-MM-DD> <終わり YYYY-MM-DD> <数>` で記録する(行が無ければ 0)。直近1〜2日はまだ反映されていないことがあるので、次の月曜に前の週も開き、増えていたら同じ日付で記録し直す。
-  - 2026-12-28 の「tiktok / social」は動作確認の2回なので数えない。
+  - 2026-12-28 の「tiktok / social」は動作確認の2回なので数えない。2027-01-04 に1回だけ 20261228〜20261228 も開き、「tiktok / social」が2前後出ているか確かめて報告に書く(12/28 の時点では受信まで確認済み・表への反映待ち。出ていなければ数え方を見直す)。
   - 分かるのは `/t` まで入力した人だけ。`tedorilabo.com` だけ入力した人や自己紹介文から来た人は「(direct)」に入るので、実際より少なめに出る。
 - `node _src/tiktok/stats.js report` で世代(v)と型ごとの再生と反応を比べる。旧型・v2・v3 は混ぜずに別々に見る。基準は旧型の中央値171回・反応率(いいね+コメント)0.57%(投稿から3日以上たった12本)。
 - TikTok Studio の各動画の分析で「平均視聴時間」「最後まで見た割合」「2秒(または最初の)離脱」が読めたら、stats.json の `studio` に投稿日ごとに書く({"avg":秒,"full":%,"s2":%})。読めない項目は書かない。
