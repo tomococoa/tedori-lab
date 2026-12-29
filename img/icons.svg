@@ -15,4 +15,5 @@
 <symbol id="pension" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="m9 8 3 4 3-4M12 12v4.500M9.500 13h5"/></symbol>
 <symbol id="coins" viewBox="0 0 24 24"><ellipse cx="12" cy="6.500" rx="7" ry="3"/><path d="M5 6.500v5.500c0 1.700 3.100 3 7 3s7-1.300 7-3V6.500M5 12v5.500c0 1.700 3.100 3 7 3s7-1.300 7-3V12"/></symbol>
 <symbol id="person" viewBox="0 0 24 24"><circle cx="12" cy="7.500" r="3.800"/><path d="M4.500 20.500c.5-4.500 3.500-6.700 7.500-6.700s7 2.200 7.500 6.700"/></symbol>
+<symbol id="baby" viewBox="0 0 24 24"><path d="M4 6h2l1.500 8h10.500a4.500 4.500 0 0 0-4.500-4.500H7M12 9.500V5a5 5 0 0 1 6 4.500"/><circle cx="9" cy="18.500" r="1.800"/><circle cx="16.500" cy="18.500" r="1.800"/></symbol>
 </svg>
