@@ -140,7 +140,7 @@
     const tokureiKijun = taxableJ - jintekiDiff - Math.max(0, kisoIncomeTax(gokei, year) - 480000);
     const furuRate = tokureiKijun < 0 ? 0 : rate;
     const furusato = shotokuwari > 0
-      ? floorTo(shotokuwari * 0.2 / (0.9 - furuRate * 1.021) + 2000, 1000)
+      ? floorTo((year === 2025 ? shotokuwari * 0.2 : Math.min(shotokuwari * 0.2, 1930000)) / (0.9 - furuRate * 1.021) + 2000, 1000)  // 2027年の寄付分から特例控除は193万円が上限(名古屋市「令和8年度税制改正の大綱(市税関係)」)
       : 0;
     // 上限まで寄付して確定申告したとき、所得税率の区分が下がって2,000円を超える自己負担の目安(ワンストップ特例では発生しない)
     let furusatoOver = 0;

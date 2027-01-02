@@ -16,6 +16,7 @@
  {"group":"副業・退職・老後","color":"b","items":[
   {"slug":"fukugyo","icon":"laptop","small":"20万円ルールも確認","name":"副業の税金"},
   {"slug":"shitsugyo","icon":"bag","small":"退職・転職のときに","name":"失業保険の金額"},
+  {"slug":"nini-keizoku","icon":"bag","small":"退職後の健康保険","name":"任意継続の保険料"},
   {"slug":"shobyo-teate","icon":"medical","small":"病気・出産で休んだとき","name":"傷病手当金・出産手当金"},
   {"slug":"ikuji-kyugyo","icon":"baby","small":"育休中の給付と手取り","name":"育児休業給付金"},
   {"slug":"taishokukin","icon":"coins","small":"勤続年数から","name":"退職金の手取り"},
